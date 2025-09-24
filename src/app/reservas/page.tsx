@@ -26,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
 import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 export default function ReservasPage() {
@@ -120,43 +121,45 @@ export default function ReservasPage() {
             </CardHeader>
             <CardContent>
                 {date ? (
-                    <div className="space-y-4">
-                      {courtTimeSlots.map((time, index) => {
-                          const isBooked = bookedSlotsForSelectedDate.includes(time);
-                          return (
-                            <React.Fragment key={time}>
-                              <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-4">
-                                      <Clock className="h-5 w-5 text-muted-foreground" />
-                                      <span className="font-medium">{time}</span>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                      {isBooked ? (
-                                          <>
-                                            <Circle className="h-4 w-4 text-destructive" />
-                                            <span className="text-sm text-destructive font-semibold">Ocupado</span>
-                                          </>
-                                      ) : (
-                                          <>
-                                            <CircleDot className="h-4 w-4 text-primary" />
-                                            <span className="text-sm text-primary font-semibold">Libre</span>
-                                          </>
-                                      )}
-                                      <Button
-                                          size="sm"
-                                          variant="outline"
-                                          disabled={isBooked}
-                                          onClick={() => handleTimeSelect(time)}
-                                      >
-                                          Reservar
-                                      </Button>
-                                  </div>
-                              </div>
-                              {index < courtTimeSlots.length - 1 && <Separator />}
-                            </React.Fragment>
-                          );
-                      })}
-                    </div>
+                    <ScrollArea className="h-[420px]">
+                        <div className="space-y-4 pr-4">
+                        {courtTimeSlots.map((time, index) => {
+                            const isBooked = bookedSlotsForSelectedDate.includes(time);
+                            return (
+                                <React.Fragment key={time}>
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-4">
+                                        <Clock className="h-5 w-5 text-muted-foreground" />
+                                        <span className="font-medium">{time}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        {isBooked ? (
+                                            <>
+                                                <Circle className="h-4 w-4 text-destructive" />
+                                                <span className="text-sm text-destructive font-semibold">Ocupado</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <CircleDot className="h-4 w-4 text-primary" />
+                                                <span className="text-sm text-primary font-semibold">Libre</span>
+                                            </>
+                                        )}
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            disabled={isBooked}
+                                            onClick={() => handleTimeSelect(time)}
+                                        >
+                                            Reservar
+                                        </Button>
+                                    </div>
+                                </div>
+                                {index < courtTimeSlots.length - 1 && <Separator />}
+                                </React.Fragment>
+                            );
+                        })}
+                        </div>
+                    </ScrollArea>
                 ) : (
                     <p className="text-muted-foreground">Por favor, seleccione una fecha para ver los horarios.</p>
                 )}
