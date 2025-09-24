@@ -50,7 +50,7 @@ export default function ReservasPage() {
 
   const today = startOfToday();
   const disabledDays = [{ before: addDays(today, 1) }];
-  const reservationCost = 40.0;
+  const reservationCost = 35.0;
 
   const bookedSlotsForSelectedDate = date
     ? reservations.filter((r) => isEqual(r.date, date)).map((r) => r.time)
@@ -244,7 +244,7 @@ export default function ReservasPage() {
                 <Label>Método de Pago</Label>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button variant="outline" className="w-full justify-start">
-                    <CreditCard className="mr-2" /> Tarjeta de Crédito/Débito
+                    <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
                   </Button>
                   <Button variant="outline" className="w-full justify-start">
                     <img
