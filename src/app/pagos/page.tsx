@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Tabs,
   TabsContent,
@@ -25,7 +25,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { Droplets, Flower2, Download, CheckCircle, Calculator } from 'lucide-react';
+import { Droplets, Flower2, Download, CheckCircle, Calculator, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -34,11 +34,11 @@ type PaymentType = 'agua' | 'ornato';
 
 const calculateOrnato = (salary: number): number => {
   if (salary <= 500) return 4;
-  if (salary <= 1000) return 10;
-  if (salary <= 3000) return 15;
-  if (salary <= 6000) return 50;
-  if (salary <= 9000) return 75;
-  if (salary <= 12000) return 100;
+  if (salary > 500 && salary <= 1000) return 10;
+  if (salary > 1000 && salary <= 3000) return 15;
+  if (salary > 3000 && salary <= 6000) return 50;
+  if (salary > 6000 && salary <= 9000) return 75;
+  if (salary > 9000 && salary <= 12000) return 100;
   return 150;
 };
 
@@ -46,21 +46,42 @@ const calculateOrnato = (salary: number): number => {
 export default function PagosPage() {
   const { toast } = useToast();
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [paymentDetails, setPaymentDetails] = useState<{type: string, amount: string} | null>(null);
+  const [paymentDetails, setPaymentDetails] = useState<{type: string, amount: string, name: string} | null>(null);
   const [showCalculator, setShowCalculator] = useState(false);
   const [salary, setSalary] = useState('');
   const [ornatoAmount, setOrnatoAmount] = useState<number | null>(null);
   const [isFirstDpi, setIsFirstDpi] = useState(false);
+  const [ornatoPaymentAmount, setOrnatoPaymentAmount] = useState<string>('');
+
+  useEffect(() => {
+    if (ornatoAmount !== null) {
+      setOrnatoPaymentAmount(ornatoAmount.toFixed(2));
+    }
+  }, [ornatoAmount]);
+
+  useEffect(() => {
+    if (isFirstDpi) {
+        setOrnatoAmount(4);
+    } else {
+        if (salary === '') {
+            setOrnatoAmount(null);
+            setOrnatoPaymentAmount('');
+        } else {
+            handleCalculateOrnato();
+        }
+    }
+  }, [isFirstDpi]);
 
   const handlePayment = (e: React.FormEvent<HTMLFormElement>, type: PaymentType) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const amount = formData.get('amount') as string;
+    const name = formData.get('name') as string;
 
     if (!amount || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
         toast({
             title: "Error en el monto",
-            description: "Por favor, ingrese un monto válido.",
+            description: "Por favor, ingrese o calcule un monto válido.",
             variant: "destructive",
         })
         return;
@@ -69,6 +90,7 @@ export default function PagosPage() {
     setPaymentDetails({
         type: type === 'agua' ? 'Canon de Agua' : 'Boleto de Ornato',
         amount,
+        name,
     });
     setShowConfirmation(true);
   };
@@ -82,6 +104,7 @@ export default function PagosPage() {
     const salaryValue = parseFloat(salary);
     if (isNaN(salaryValue) || salaryValue < 0) {
       setOrnatoAmount(null);
+      setOrnatoPaymentAmount('');
       toast({
         title: "Error en el salario",
         description: "Por favor, ingrese un salario válido.",
@@ -96,12 +119,29 @@ export default function PagosPage() {
     <form onSubmit={(e) => handlePayment(e, type)}>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="id-ciudadano">{type === 'ornato' ? 'DPI' : 'ID de Ciudadano'}</Label>
-          <Input id="id-ciudadano" placeholder={type === 'ornato' ? 'Ej: 1234 56789 0101' : 'Ej: 1234-5678-90123'} required />
+            <Label htmlFor="name">Nombre Completo</Label>
+            <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input id="name" name="name" placeholder="Ingrese su nombre completo" required className="pl-9" />
+            </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="id-ciudadano">{type === 'ornato' ? 'DPI' : 'Número de Boleta'}</Label>
+          <Input id="id-ciudadano" placeholder={type === 'ornato' ? 'Ej: 1234 56789 0101' : 'Ej: 2024-00123'} required />
         </div>
         <div className="space-y-2">
           <Label htmlFor="amount">Monto a Pagar (Q)</Label>
-          <Input id="amount" name="amount" type="number" placeholder="0.00" required step="0.01"/>
+          <Input 
+            id="amount" 
+            name="amount" 
+            type="number" 
+            placeholder="0.00" 
+            required 
+            step="0.01" 
+            readOnly={type === 'ornato'}
+            value={type === 'ornato' ? ornatoPaymentAmount : undefined}
+            onChange={type === 'ornato' ? (e) => setOrnatoPaymentAmount(e.target.value) : undefined}
+          />
         </div>
         <div className="space-y-2">
           <Label>Método de Pago</Label>
@@ -147,7 +187,7 @@ export default function PagosPage() {
             <CardHeader>
               <CardTitle>Pago de Canon de Agua</CardTitle>
               <CardDescription>
-                Ingrese su ID y el monto a pagar.
+                Ingrese los datos de su boleta y el monto a pagar.
               </CardDescription>
             </CardHeader>
             <PaymentForm type="agua" />
@@ -189,16 +229,16 @@ export default function PagosPage() {
                 </div>
                  {ornatoAmount !== null && (
                     <Alert>
-                        <AlertTitle>Monto Calculado</AlertTitle>
+                        <AlertTitle>Monto a Pagar</AlertTitle>
                         <AlertDescription>
-                            El monto de su boleto de ornato es: <span className="font-bold">Q{ornatoAmount.toFixed(2)}</span>
+                            El monto de su boleto de ornato es: <span className="font-bold">Q{ornatoAmount.toFixed(2)}</span>. Este valor se ha colocado en el formulario de pago.
                         </AlertDescription>
                     </Alert>
                 )}
             </CardContent>
             <CardFooter>
-                <Button className="w-full" onClick={handleCalculateOrnato}>
-                    Calcular Monto
+                <Button className="w-full" onClick={handleCalculateOrnato} disabled={isFirstDpi}>
+                    Calcular y Usar Monto
                 </Button>
             </CardFooter>
           </Card>
@@ -206,7 +246,7 @@ export default function PagosPage() {
             <CardHeader>
               <CardTitle>Pago de Boleto de Ornato</CardTitle>
               <CardDescription>
-                Ingrese su DPI y el monto correspondiente.
+                Calcule su monto, ingrese sus datos y realice el pago.
               </CardDescription>
             </CardHeader>
             <PaymentForm type="ornato" />
@@ -221,7 +261,7 @@ export default function PagosPage() {
                 <span>¡Pago Exitoso!</span>
             </DialogTitle>
             <DialogDescription>
-              Su pago ha sido procesado correctamente.
+              Su pago a nombre de <span className="font-bold">{paymentDetails?.name}</span> ha sido procesado correctamente.
             </DialogDescription>
           </DialogHeader>
           <div className="my-4 space-y-2">
@@ -246,5 +286,3 @@ export default function PagosPage() {
     </>
   );
 }
-
-    
