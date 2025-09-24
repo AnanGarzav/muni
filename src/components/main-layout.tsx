@@ -18,6 +18,7 @@ import {
   FileText,
   Shield,
   Landmark,
+  UserPlus,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -30,6 +31,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     { href: '/pagos', label: 'Pagos', icon: CreditCard },
     { href: '/reservas', label: 'Reservas', icon: CalendarDays },
     { href: '/informacion', label: 'Información', icon: FileText },
+    { href: '/registro', label: 'Registro', icon: UserPlus },
   ];
 
   const adminMenuItems = [
