@@ -100,7 +100,7 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
                 <div className="flex items-center space-x-2">
                     <Checkbox id="first-dpi" checked={isFirstDPI} onCheckedChange={(checked) => setIsFirstDPI(Boolean(checked))} />
                     <Label htmlFor="first-dpi" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                        Es mi primer DPI
+                        PRIMER DPI
                     </Label>
                 </div>
                 {!isFirstDPI && (
