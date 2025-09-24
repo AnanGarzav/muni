@@ -28,6 +28,7 @@ import {
 import { Droplets, Flower2, Download, CheckCircle, Calculator } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Checkbox } from '@/components/ui/checkbox';
 
 type PaymentType = 'agua' | 'ornato';
 
@@ -49,6 +50,7 @@ export default function PagosPage() {
   const [showCalculator, setShowCalculator] = useState(false);
   const [salary, setSalary] = useState('');
   const [ornatoAmount, setOrnatoAmount] = useState<number | null>(null);
+  const [isFirstDpi, setIsFirstDpi] = useState(false);
 
   const handlePayment = (e: React.FormEvent<HTMLFormElement>, type: PaymentType) => {
     e.preventDefault();
@@ -72,6 +74,11 @@ export default function PagosPage() {
   };
   
   const handleCalculateOrnato = () => {
+    if (isFirstDpi) {
+        setOrnatoAmount(4);
+        return;
+    }
+
     const salaryValue = parseFloat(salary);
     if (isNaN(salaryValue) || salaryValue < 0) {
       setOrnatoAmount(null);
@@ -147,26 +154,26 @@ export default function PagosPage() {
           </Card>
         </TabsContent>
         <TabsContent value="ornato">
-          <Card>
-            <CardHeader>
-              <CardTitle>Pago de Boleto de Ornato</CardTitle>
-              <CardDescription>
-                Ingrese su DPI y el monto correspondiente.
-              </CardDescription>
-            </CardHeader>
-            <PaymentForm type="ornato" />
-          </Card>
-          <Card className="mt-6">
+          <Card className="mb-6">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Calculator className="h-5 w-5" />
                     Cálculo de Boleto de Ornato
                 </CardTitle>
                 <CardDescription>
-                    Ingrese su salario mensual para saber qué monto le corresponde pagar.
+                    Ingrese su salario mensual para saber qué monto le corresponde pagar o marque si es su primer DPI.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+                <div className="flex items-center space-x-2">
+                    <Checkbox id="first-dpi" checked={isFirstDpi} onCheckedChange={(checked) => setIsFirstDpi(!!checked)} />
+                    <label
+                        htmlFor="first-dpi"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    >
+                        Es mi primer DPI
+                    </label>
+                </div>
                 <div className="space-y-2">
                     <Label htmlFor="salary">Ingreso Mensual (Q)</Label>
                     <Input 
@@ -177,6 +184,7 @@ export default function PagosPage() {
                         step="0.01" 
                         value={salary}
                         onChange={(e) => setSalary(e.target.value)}
+                        disabled={isFirstDpi}
                     />
                 </div>
                  {ornatoAmount !== null && (
@@ -193,6 +201,15 @@ export default function PagosPage() {
                     Calcular Monto
                 </Button>
             </CardFooter>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Pago de Boleto de Ornato</CardTitle>
+              <CardDescription>
+                Ingrese su DPI y el monto correspondiente.
+              </CardDescription>
+            </CardHeader>
+            <PaymentForm type="ornato" />
           </Card>
         </TabsContent>
       </Tabs>
@@ -229,3 +246,5 @@ export default function PagosPage() {
     </>
   );
 }
+
+    
