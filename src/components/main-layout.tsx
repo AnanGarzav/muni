@@ -96,7 +96,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                   style={{
                     fontFamily: "'Dancing Script', cursive",
                     color: '#FFD700',
-                    textShadow: '0 0 5px #FFF, 0 0 10px #FFF, 0 0 15px #FFF, 0 0 20px #FFD700, 0 0 35px #FFD700, 0 0 40px #FFD700, 0 0 50px #FFD700'
+                    textShadow: '0 0 5px #FFF, 0 0 10px #FFD700'
                   }}
                 >
                     HS
