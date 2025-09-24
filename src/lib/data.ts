@@ -4,45 +4,40 @@ export type MunicipalDocument = {
   description: string;
   category: string;
   date: string;
-  content: string;
   downloadUrl: string;
 };
 
 export const municipalDocuments: MunicipalDocument[] = [
   {
     id: 'doc-001',
-    title: 'Reglamento de Construcción 2024',
-    description: 'Normativa actualizada para nuevas construcciones y remodelaciones en el municipio.',
-    category: 'Reglamentos',
-    date: '2024-03-15',
-    content: 'El presente reglamento establece las bases para el diseño, construcción y supervisión de obras en el territorio municipal. Incluye disposiciones sobre seguridad estructural, uso de materiales, y accesibilidad universal. El capítulo I define los términos clave. El capítulo II detalla los requisitos para la obtención de licencias. El capítulo III especifica las sanciones por incumplimiento. Este documento busca garantizar la seguridad de los habitantes y el desarrollo urbano ordenado.',
+    title: 'Licencia de Construcción',
+    description: 'Guía y requisitos para la obtención de licencias de construcción para nuevos proyectos y remodelaciones.',
+    category: 'Trámites',
+    date: '2024-05-20',
     downloadUrl: '#',
   },
   {
     id: 'doc-002',
-    title: 'Acuerdo Municipal sobre Uso de Espacios Públicos',
-    description: 'Acuerdo que regula la utilización de parques, plazas y otras áreas comunes.',
-    category: 'Acuerdos',
-    date: '2024-02-20',
-    content: 'Este acuerdo tiene por objeto regular el uso de los espacios públicos para eventos, actividades comerciales y recreativas. Se establecen horarios, requisitos de limpieza y normativas de ruido. Se requiere un permiso municipal para cualquier evento que congregue a más de 50 personas. Los vendedores ambulantes deben contar con una licencia específica y operar en las zonas designadas. El incumplimiento resultará en multas y la posible revocación de permisos.',
+    title: 'Remodelación del Centro de Salud',
+    description: 'Información sobre el proyecto de ampliación y modernización del centro de salud municipal, incluyendo plazos y servicios afectados.',
+    category: 'Proyectos',
+    date: '2024-06-10',
     downloadUrl: '#',
   },
   {
     id: 'doc-003',
-    title: 'Presupuesto Anual 2024',
-    description: 'Detalle de ingresos y egresos del municipio para el año fiscal 2024.',
-    category: 'Presupuestos',
-    date: '2024-01-10',
-    content: 'El presupuesto para el año 2024 asciende a un total de 50 millones de unidades monetarias. El 40% se destinará a obras de infraestructura, el 30% a servicios sociales (salud y educación), el 20% a gastos administrativos y el 10% a cultura y deporte. Las principales fuentes de ingreso son los impuestos locales (60%), transferencias del gobierno central (30%) y otros ingresos (10%). Se priorizará la inversión en saneamiento de agua y pavimentación de calles.',
+    title: 'Festival del Santo Patrono',
+    description: 'Programa de actividades, horarios y mapa de eventos para la feria patronal de San Ildefonso en Ipala.',
+    category: 'Eventos',
+    date: '2024-07-01',
     downloadUrl: '#',
   },
   {
-    id: 'form-001',
-    title: 'Formulario de Solicitud de Licencia de Funcionamiento',
-    description: 'Formulario necesario para solicitar la licencia de operación para un nuevo negocio.',
-    category: 'Formularios',
-    date: '2023-11-05',
-    content: 'Este es el formulario oficial para solicitar una licencia de funcionamiento. Debe ser completado en su totalidad y presentado en la ventanilla única municipal junto con la documentación requerida: copia de identificación del representante legal, acta de constitución de la sociedad (si aplica), y comprobante de domicilio del establecimiento. El proceso de revisión y aprobación puede tomar hasta 15 días hábiles.',
+    id: 'doc-004',
+    title: 'Reglamento del Mercado Municipal',
+    description: 'Normativa sobre el funcionamiento, horarios y asignación de puestos en el mercado de la localidad.',
+    category: 'Reglamentos',
+    date: '2024-04-15',
     downloadUrl: '#',
   },
 ];
