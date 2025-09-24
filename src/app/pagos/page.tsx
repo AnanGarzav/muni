@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Tabs,
   TabsContent,
@@ -60,10 +60,26 @@ function getOrnatoAmount(salary: number): string {
 }
 
 
-const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount: string) => void }) => {
+const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount: string, isFirstDPI?: boolean) => void }) => {
     const [salary, setSalary] = useState('');
     const [isFirstDPI, setIsFirstDPI] = useState(false);
     const [result, setResult] = useState<{ amount: string, message: string } | null>(null);
+
+    useEffect(() => {
+        if(isFirstDPI) {
+            const amount = '4.00';
+            const recommendedOption = ornatoOptions.find(opt => opt.value === amount);
+            const message = `Le corresponde pagar: Q${amount}. (PRIMER DPI)`;
+            setResult({ amount, message });
+            onAmountCalculated(amount, true);
+        } else {
+            // If unchecking, clear the result if it was based on first DPI
+            if (result && result.message.includes('PRIMER DPI')) {
+                 setResult(null);
+            }
+        }
+    }, [isFirstDPI]);
+
 
     const handleCalculate = () => {
         let amount = '0.00';
@@ -80,7 +96,7 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
         }
         
         const recommendedOption = ornatoOptions.find(opt => opt.value === amount);
-        const message = `Le corresponde pagar: Q${amount}. ${recommendedOption ? `(${recommendedOption.label.split('(')[1]}` : ''}`;
+        const message = `Le corresponde pagar: Q${amount}. ${recommendedOption ? `(${recommendedOption.label.split(' (')[1]}` : ''}`;
         setResult({ amount, message });
         onAmountCalculated(amount);
     };
@@ -93,7 +109,7 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
                     <CardTitle>Calculadora de Boleto de Ornato</CardTitle>
                 </div>
                 <CardDescription>
-                    Ingrese su salario mensual para saber qué monto le corresponde pagar.
+                    Utilice esta herramienta para determinar el monto a pagar.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -116,7 +132,7 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
                         />
                     </div>
                 )}
-                 <Button onClick={handleCalculate} className="w-full">Calcular Monto</Button>
+                 <Button onClick={handleCalculate} className="w-full" disabled={isFirstDPI}>Calcular Monto</Button>
                 {result && (
                      <Alert>
                         <AlertTitle>Monto Sugerido</AlertTitle>
@@ -259,7 +275,12 @@ export default function PagosPage() {
           </Card>
         </TabsContent>
         <TabsContent value="ornato">
-          <OrnatoCalculator onAmountCalculated={setOrnatoPaymentAmount} />
+          <OrnatoCalculator onAmountCalculated={(amount, isFirstDPI) => {
+              setOrnatoPaymentAmount(amount);
+              if (isFirstDPI) {
+                  // This is a direct action from the checkbox, let's keep it simple
+              }
+          }} />
           <Card>
             <CardHeader>
               <CardTitle>Pago de Boleto de Ornato</CardTitle>
