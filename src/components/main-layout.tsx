@@ -9,6 +9,7 @@ import {
   SidebarMenuButton,
   SidebarSeparator,
   SidebarInset,
+  SidebarFooter,
 } from '@/components/ui/sidebar';
 import { Header } from './header';
 import {
@@ -88,6 +89,13 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             ))}
           </SidebarMenu>
         </SidebarContent>
+        <SidebarFooter>
+            <div className="flex items-center justify-center p-4">
+                <div className="group-data-[collapsed=icon]:hidden text-2xl font-bold text-yellow-500">
+                    H
+                </div>
+            </div>
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <Header />
