@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { CircleUser, LifeBuoy, LogOut, Settings } from 'lucide-react';
 import { useSidebar } from './ui/sidebar';
@@ -24,7 +24,6 @@ export function Header({ children }: { children?: React.ReactNode }) {
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="icon" className="rounded-full">
               <Avatar>
-                <AvatarImage src="https://picsum.photos/seed/avatar/40/40" />
                 <AvatarFallback>
                   <CircleUser />
                 </AvatarFallback>

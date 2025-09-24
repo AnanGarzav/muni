@@ -38,10 +38,10 @@ export default function Home() {
           <div className="container mx-auto px-4 flex flex-col items-center justify-center text-center">
              <Building className="h-16 w-16 mb-4" />
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight font-headline">
-              Bienvenido al Hub Municipal
+              Bienvenido a la Municipalidad de Ipala
             </h1>
             <p className="mt-4 text-lg md:text-xl text-primary-foreground/80 max-w-2xl">
-              Su portal centralizado para todos los servicios y trámites municipales.
+              Su portal centralizado para todos los servicios y trámites de la municipalidad de Ipala.
             </p>
           </div>
         </section>

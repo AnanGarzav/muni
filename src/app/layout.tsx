@@ -4,8 +4,8 @@ import { MainLayout } from '@/components/main-layout';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Municipal Hub',
-  description: 'Plataforma centralizada para servicios municipales.',
+  title: 'Municipalidad de Ipala',
+  description: 'Plataforma centralizada para servicios municipales de Ipala.',
 };
 
 export default function RootLayout({

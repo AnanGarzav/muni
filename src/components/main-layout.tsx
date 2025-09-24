@@ -48,7 +48,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
              </div>
             <div className="group-data-[collapsed=icon]:hidden">
               <h2 className="text-lg font-semibold text-sidebar-foreground font-headline">
-                Municipal Hub
+                Municipalidad de Ipala
               </h2>
             </div>
           </div>
