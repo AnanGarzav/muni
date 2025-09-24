@@ -25,7 +25,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { Droplets, Flower2, Download, CheckCircle, User } from 'lucide-react';
+import { Droplets, Flower2, Download, CheckCircle, User, Calculator } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Select,
@@ -34,18 +34,99 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type PaymentType = 'agua' | 'ornato';
 
 const ornatoOptions = [
-  { value: '4.00', label: 'Q4.00 (Primer DPI o ingresos hasta Q500)' },
-  { value: '10.00', label: 'Q10.00 (Ingresos de Q500.01 a Q1,000)' },
-  { value: '15.00', label: 'Q15.00 (Ingresos de Q1,000.01 a Q3,000)' },
-  { value: '50.00', label: 'Q50.00 (Ingresos de Q3,000.01 a Q6,000)' },
-  { value: '75.00', label: 'Q75.00 (Ingresos de Q6,000.01 a Q9,000)' },
-  { value: '100.00', label: 'Q100.00 (Ingresos de Q9,000.01 a Q12,000)' },
-  { value: '150.00', label: 'Q150.00 (Ingresos de más de Q12,000.01)' },
+    { value: '4.00', label: 'Q4.00 (Primer DPI o ingresos hasta Q500)' },
+    { value: '10.00', label: 'Q10.00 (Ingresos de Q500.01 a Q1,000)' },
+    { value: '15.00', label: 'Q15.00 (Ingresos de Q1,000.01 a Q3,000)' },
+    { value: '50.00', label: 'Q50.00 (Ingresos de Q3,000.01 a Q6,000)' },
+    { value: '75.00', label: 'Q75.00 (Ingresos de Q6,000.01 a Q9,000)' },
+    { value: '100.00', label: 'Q100.00 (Ingresos de Q9,000.01 a Q12,000)' },
+    { value: '150.00', label: 'Q150.00 (Ingresos de más de Q12,000.01)' },
 ];
+
+function getOrnatoAmount(salary: number): string {
+    if (salary <= 500) return '4.00';
+    if (salary <= 1000) return '10.00';
+    if (salary <= 3000) return '15.00';
+    if (salary <= 6000) return '50.00';
+    if (salary <= 9000) return '75.00';
+    if (salary <= 12000) return '100.00';
+    return '150.00';
+}
+
+
+const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount: string) => void }) => {
+    const [salary, setSalary] = useState('');
+    const [isFirstDPI, setIsFirstDPI] = useState(false);
+    const [result, setResult] = useState<{ amount: string, message: string } | null>(null);
+
+    const handleCalculate = () => {
+        let amount = '0.00';
+        if (isFirstDPI) {
+            amount = '4.00';
+        } else {
+            const salaryAmount = parseFloat(salary);
+            if (!isNaN(salaryAmount) && salaryAmount > 0) {
+                amount = getOrnatoAmount(salaryAmount);
+            } else {
+                 setResult({ amount: '0.00', message: 'Por favor, ingrese un salario válido.'});
+                 return;
+            }
+        }
+        
+        const recommendedOption = ornatoOptions.find(opt => opt.value === amount);
+        const message = `Le corresponde pagar: Q${amount}. ${recommendedOption ? `(${recommendedOption.label.split('(')[1]}` : ''}`;
+        setResult({ amount, message });
+        onAmountCalculated(amount);
+    };
+    
+    return (
+        <Card className="mb-6 bg-accent/50 border-primary/20">
+            <CardHeader>
+                <div className="flex items-center gap-3">
+                    <Calculator className="h-6 w-6 text-primary" />
+                    <CardTitle>Calculadora de Boleto de Ornato</CardTitle>
+                </div>
+                <CardDescription>
+                    Ingrese su salario mensual para saber qué monto le corresponde pagar.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="flex items-center space-x-2">
+                    <Checkbox id="first-dpi" checked={isFirstDPI} onCheckedChange={(checked) => setIsFirstDPI(Boolean(checked))} />
+                    <Label htmlFor="first-dpi" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                        Es mi primer DPI
+                    </Label>
+                </div>
+                {!isFirstDPI && (
+                    <div className="space-y-2">
+                        <Label htmlFor="salary">Ingreso Mensual (Q)</Label>
+                        <Input
+                            id="salary"
+                            type="number"
+                            placeholder="Ej: 3500.00"
+                            value={salary}
+                            onChange={(e) => setSalary(e.target.value)}
+                            disabled={isFirstDPI}
+                        />
+                    </div>
+                )}
+                 <Button onClick={handleCalculate} className="w-full">Calcular Monto</Button>
+                {result && (
+                     <Alert>
+                        <AlertTitle>Monto Sugerido</AlertTitle>
+                        <AlertDescription>{result.message}</AlertDescription>
+                    </Alert>
+                )}
+            </CardContent>
+        </Card>
+    );
+};
 
 
 export default function PagosPage() {
@@ -178,6 +259,7 @@ export default function PagosPage() {
           </Card>
         </TabsContent>
         <TabsContent value="ornato">
+          <OrnatoCalculator onAmountCalculated={setOrnatoPaymentAmount} />
           <Card>
             <CardHeader>
               <CardTitle>Pago de Boleto de Ornato</CardTitle>
