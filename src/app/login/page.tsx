@@ -67,7 +67,7 @@ export default function LoginPage() {
             </div>
             <CardTitle>Bienvenido de Vuelta</CardTitle>
             <CardDescription>
-              Use 'admin' / '123' para rol de admin, o 'angel' / '123' para usuario.
+              Ingrese sus credenciales para acceder a su cuenta.
             </CardDescription>
           </CardHeader>
           <form onSubmit={handleLogin}>
