@@ -65,18 +65,16 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
     const [result, setResult] = useState<{ amount: string, message: string } | null>(null);
 
     useEffect(() => {
-        if(isFirstDPI) {
+        if (isFirstDPI) {
             const amount = '4.00';
             const message = `Le corresponde pagar: Q${amount}. (PRIMER DPI)`;
             setResult({ amount, message });
             onAmountCalculated(amount, true);
         } else {
-            if (result && result.message.includes('PRIMER DPI')) {
-                 setResult(null);
-            }
-             onAmountCalculated('', false);
+            setResult(null);
+            onAmountCalculated('', false);
         }
-    }, [isFirstDPI, onAmountCalculated, result]);
+    }, [isFirstDPI]);
 
 
     const handleCalculate = () => {
