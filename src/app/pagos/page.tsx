@@ -36,11 +36,8 @@ import {
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Separator } from '@/components/ui/separator';
 
 type PaymentType = 'agua' | 'ornato';
-type PaymentMethod = 'card' | null;
-
 
 const ornatoOptions = [
     { value: '4.00', label: 'Q4.00 (Primer DPI o ingresos hasta Q500)' },
@@ -62,7 +59,6 @@ function getOrnatoAmount(salary: number): string {
     return '150.00';
 }
 
-
 const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount: string, isFirstDPI?: boolean) => void }) => {
     const [salary, setSalary] = useState('');
     const [isFirstDPI, setIsFirstDPI] = useState(false);
@@ -75,13 +71,12 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
             setResult({ amount, message });
             onAmountCalculated(amount, true);
         } else {
-            // If unchecking, clear the result if it was based on first DPI
             if (result && result.message.includes('PRIMER DPI')) {
                  setResult(null);
             }
              onAmountCalculated('', false);
         }
-    }, [isFirstDPI]);
+    }, [isFirstDPI, onAmountCalculated, result]);
 
 
     const handleCalculate = () => {
@@ -117,7 +112,15 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="flex items-center space-x-2">
-                    <Checkbox id="first-dpi" checked={isFirstDPI} onCheckedChange={(checked) => setIsFirstDPI(Boolean(checked))} />
+                    <Checkbox id="first-dpi" checked={isFirstDPI} onCheckedChange={(checked) => {
+                        const isChecked = Boolean(checked)
+                        setIsFirstDPI(isChecked)
+                        if(isChecked){
+                            onAmountCalculated('4.00', true)
+                        } else {
+                            onAmountCalculated('')
+                        }
+                    }} />
                     <Label htmlFor="first-dpi" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
                         PRIMER DPI
                     </Label>
@@ -147,14 +150,67 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
     );
 };
 
+const AguaCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount: string) => void }) => {
+    const [consumption, setConsumption] = useState('');
+    const [result, setResult] = useState<{ amount: string, message: string } | null>(null);
+    const baseFee = 25.00;
+    const ratePerCubicMeter = 2.75;
+
+    const handleCalculate = () => {
+        const consumptionValue = parseFloat(consumption);
+        if (isNaN(consumptionValue) || consumptionValue < 0) {
+            setResult({ amount: '0.00', message: 'Por favor, ingrese un consumo válido.' });
+            onAmountCalculated('');
+            return;
+        }
+
+        const totalAmount = baseFee + (consumptionValue * ratePerCubicMeter);
+        const message = `Su total a pagar es de Q${totalAmount.toFixed(2)} (Q${baseFee.toFixed(2)} de tarifa base + Q${(consumptionValue * ratePerCubicMeter).toFixed(2)} por consumo).`;
+        setResult({ amount: totalAmount.toFixed(2), message });
+        onAmountCalculated(totalAmount.toFixed(2));
+    };
+
+    return (
+        <Card className="mb-6 bg-accent/50 border-primary/20">
+            <CardHeader>
+                <div className="flex items-center gap-3">
+                    <Calculator className="h-6 w-6 text-primary" />
+                    <CardTitle>Calculadora de Canon de Agua</CardTitle>
+                </div>
+                <CardDescription>
+                    Ingrese su consumo en metros cúbicos (m³) para calcular el monto.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="consumption">Consumo en metros cúbicos (m³)</Label>
+                    <Input
+                        id="consumption"
+                        type="number"
+                        placeholder="Ej: 15"
+                        value={consumption}
+                        onChange={(e) => setConsumption(e.target.value)}
+                    />
+                </div>
+                <Button onClick={handleCalculate} className="w-full">Calcular Monto</Button>
+                {result && (
+                    <Alert>
+                        <AlertTitle>Total a Pagar</AlertTitle>
+                        <AlertDescription>{result.message}</AlertDescription>
+                    </Alert>
+                )}
+            </CardContent>
+        </Card>
+    );
+};
+
 
 export default function PagosPage() {
   const { toast } = useToast();
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [paymentDetails, setPaymentDetails] = useState<{type: string, amount: string, name: string} | null>(null);
   const [ornatoPaymentAmount, setOrnatoPaymentAmount] = useState<string>('');
-  const paymentMethod: PaymentMethod = 'card';
-
+  const [aguaPaymentAmount, setAguaPaymentAmount] = useState<string>('');
 
   const handlePayment = (e: React.FormEvent<HTMLFormElement>, type: PaymentType) => {
     e.preventDefault();
@@ -165,13 +221,13 @@ export default function PagosPage() {
     if (type === 'ornato') {
         amount = ornatoPaymentAmount;
     } else {
-        amount = formData.get('amount') as string;
+        amount = aguaPaymentAmount;
     }
 
     if (!amount || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
         toast({
             title: "Error en el monto",
-            description: "Por favor, ingrese o seleccione un monto válido.",
+            description: "Por favor, ingrese, seleccione o calcule un monto válido.",
             variant: "destructive",
         })
         return;
@@ -196,8 +252,8 @@ export default function PagosPage() {
             </div>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="id-ciudadano">{type === 'ornato' ? 'DPI' : 'Número de Boleta'}</Label>
-          <Input id="id-ciudadano" placeholder={type === 'ornato' ? 'Ej: 1234 56789 0101' : 'Ej: 2024-00123'} required />
+          <Label htmlFor="id-ciudadano">{type === 'ornato' ? 'DPI' : 'Número de Contador'}</Label>
+          <Input id="id-ciudadano" placeholder={type === 'ornato' ? 'Ej: 1234 56789 0101' : 'Ej: 05-2024-12345'} required />
         </div>
         
         {type === 'agua' ? (
@@ -209,7 +265,10 @@ export default function PagosPage() {
                     type="number" 
                     placeholder="0.00" 
                     required 
-                    step="0.01" 
+                    step="0.01"
+                    value={aguaPaymentAmount}
+                    readOnly
+                    className="bg-muted/50"
                 />
             </div>
         ) : (
@@ -228,18 +287,12 @@ export default function PagosPage() {
             </div>
         )}
 
-        <div className="space-y-2">
-          <Label>Método de Pago</Label>
-          <div className="flex flex-col sm:flex-row gap-4">
-             <Button variant='default' className="w-full justify-start" type="button">
-                <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
-            </Button>
-          </div>
-        </div>
-
-        {paymentMethod === 'card' && (
-          <Card className="p-4 bg-accent/50">
+        <Card className="p-4 bg-accent/50">
+            <Label className="mb-4 block">Método de Pago</Label>
             <div className="space-y-4">
+                <Button variant='default' className="w-full justify-start cursor-default" type="button">
+                    <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
+                </Button>
               <div className="space-y-2">
                 <Label htmlFor="card-holder">Nombre del Titular</Label>
                 <div className="relative">
@@ -271,8 +324,7 @@ export default function PagosPage() {
                 </div>
               </div>
             </div>
-          </Card>
-        )}
+        </Card>
       </CardContent>
       <CardFooter>
         <Button className="w-full" type="submit">
@@ -302,11 +354,12 @@ export default function PagosPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="agua">
+          <AguaCalculator onAmountCalculated={setAguaPaymentAmount} />
           <Card>
             <CardHeader>
               <CardTitle>Pago de Canon de Agua</CardTitle>
               <CardDescription>
-                Ingrese los datos de su boleta y el monto a pagar.
+                Complete el formulario para realizar el pago.
               </CardDescription>
             </CardHeader>
             <PaymentForm type="agua" />
@@ -316,7 +369,7 @@ export default function PagosPage() {
           <OrnatoCalculator onAmountCalculated={(amount, isFirstDPI) => {
               if (isFirstDPI) {
                 setOrnatoPaymentAmount(amount);
-              } else if (!ornatoPaymentAmount.includes('.')) { 
+              } else if (ornatoPaymentAmount !== amount) {
                 setOrnatoPaymentAmount(amount);
               }
           }} />
