@@ -49,6 +49,13 @@ export default function LoginPage() {
         description: 'Bienvenida, Emma.',
       });
       router.push('/');
+    } else if (username === 'empleado' && password === '123') {
+      login({ name: 'Empleado', role: 'empleado' });
+      toast({
+        title: 'Inicio de Sesión Exitoso',
+        description: 'Bienvenido, Empleado.',
+      });
+      router.push('/');
     } else {
       toast({
         variant: 'destructive',
