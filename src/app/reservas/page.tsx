@@ -12,6 +12,7 @@ import {
   Circle,
   CreditCard,
 } from 'lucide-react';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -35,6 +36,28 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
 import { Separator } from '@/components/ui/separator';
+
+const COLORS = {
+  available: 'hsl(var(--primary))',
+  booked: 'hsl(var(--destructive))',
+  hover: 'hsl(var(--accent))',
+};
+
+
+const CustomTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div className="bg-background border p-2 rounded-lg shadow-lg">
+        <p className="font-bold">{`Hora: ${data.time}`}</p>
+        <p style={{ color: data.fill }}>{data.status}</p>
+      </div>
+    );
+  }
+
+  return null;
+};
+
 
 export default function ReservasPage() {
   const { toast } = useToast();
@@ -55,8 +78,22 @@ export default function ReservasPage() {
     ? reservations.filter((r) => isEqual(r.date, date)).map((r) => r.time)
     : [];
 
-  const handleTimeSelect = (time: string) => {
-    setSelectedTime(time);
+  const pieData = courtTimeSlots.map((time) => ({
+    time,
+    value: 1,
+    status: bookedSlotsForSelectedDate.includes(time) ? 'Ocupado' : 'Disponible',
+  }));
+
+  const handleTimeSelect = (time: string, status: string) => {
+    if (status === 'Disponible') {
+      setSelectedTime(time);
+    } else {
+       toast({
+        variant: "destructive",
+        title: "Horario No Disponible",
+        description: `El horario de las ${time} ya se encuentra reservado.`,
+      });
+    }
   };
 
   const handleBookingSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -83,58 +120,6 @@ export default function ReservasPage() {
       })} a las ${selectedTime} ha sido creada.`,
     });
   };
-
-  const ClockFace = () => {
-    const radius = 140; // Radio del reloj
-    const center = 160; // Centro del contenedor (la mitad del ancho/alto de 320px)
-
-    return (
-      <div className="relative w-80 h-80 mx-auto">
-        {courtTimeSlots.map((time, index) => {
-          const isBooked = bookedSlotsForSelectedDate.includes(time);
-          const angle = (index / courtTimeSlots.length) * 360 - 90; // -90 para empezar desde la parte superior
-          const x = center + radius * Math.cos((angle * Math.PI) / 180);
-          const y = center + radius * Math.sin((angle * Math.PI) / 180);
-
-          return (
-            <div
-              key={time}
-              className="absolute w-24 h-12 group"
-              style={{
-                left: `${x - 48}px`, // 48 es la mitad del ancho del slot
-                top: `${y - 24}px`,  // 24 es la mitad del alto del slot
-              }}
-            >
-              <div
-                className={cn(
-                  "w-full h-full rounded-lg flex items-center justify-center transition-all duration-300 transform group-hover:scale-110 shadow-md",
-                  isBooked ? 'bg-red-200 text-red-800 cursor-not-allowed' : 'bg-green-200 text-green-800 cursor-pointer',
-                )}
-              >
-                <span className="font-bold text-sm z-10">{time}</span>
-                {!isBooked && (
-                  <div className="absolute inset-0 bg-black/60 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => handleTimeSelect(time)}
-                      className="h-8"
-                    >
-                      Reservar
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center justify-center w-24 h-24 bg-background border-2 border-primary rounded-full shadow-inner">
-            <Clock className="w-8 h-8 text-primary" />
-        </div>
-      </div>
-    );
-  };
-
 
   return (
     <>
@@ -191,10 +176,32 @@ export default function ReservasPage() {
               Disponibilidad para{' '}
               {date ? format(date, 'PPP', { locale: es }) : '...'}
             </CardTitle>
+            <CardDescription>
+                Haga clic en un segmento del gráfico para reservar.
+            </CardDescription>
           </CardHeader>
           <CardContent className="min-h-[350px]">
             {date ? (
-              <ClockFace />
+                <ResponsiveContainer width="100%" height={350}>
+                    <PieChart>
+                    <Tooltip content={<CustomTooltip />} />
+                    <Pie
+                        data={pieData}
+                        dataKey="value"
+                        nameKey="time"
+                        cx="50%"
+                        cy="50%"
+                        outerRadius={120}
+                        label={({ time }) => time}
+                        onClick={(data) => handleTimeSelect(data.time, data.status)}
+                         style={{ cursor: 'pointer' }}
+                    >
+                        {pieData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.status === 'Disponible' ? COLORS.available : COLORS.booked} stroke={COLORS.hover} />
+                        ))}
+                    </Pie>
+                    </PieChart>
+              </ResponsiveContainer>
             ) : (
               <p className="text-muted-foreground text-center pt-16">
                 Por favor, seleccione una fecha para ver los horarios.
