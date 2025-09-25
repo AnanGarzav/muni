@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { addDays, format, isEqual } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -40,10 +40,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
-import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
-
-type PaymentMethod = 'card' | null;
+import { UserContext } from '@/components/main-layout';
 
 export default function ReservasPage() {
   const { toast } = useToast();
@@ -55,18 +53,14 @@ export default function ReservasPage() {
   const [bookingDetails, setBookingDetails] = useState<Reservation | null>(
     null
   );
-  const paymentMethod: PaymentMethod = 'card';
+
+  const { userName } = useContext(UserContext);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const disabledDays = [{ before: addDays(today, 1) }];
   const reservationCost = 35.0;
 
-  // Hardcoded user for demonstration purposes
-  const loggedInUser = {
-    name: 'Usuario de Prueba',
-    email: 'usuario@example.com',
-  };
 
   const bookedSlotsForSelectedDate = date
     ? reservations
@@ -93,21 +87,14 @@ export default function ReservasPage() {
     const newBooking: Reservation = {
       date,
       time: selectedTime,
-      name: loggedInUser.name,
-      email: loggedInUser.email,
+      name: userName,
+      email: `${userName.toLowerCase().replace(' ', '.')}@example.com`,
     };
 
     setReservations([...reservations, newBooking]);
     setBookingDetails(newBooking);
     setSelectedTime(null);
     setShowConfirmationModal(true);
-
-    toast({
-      title: 'Reserva Confirmada y Pagada',
-      description: `Su reserva para el ${format(date, 'PPP', {
-        locale: es,
-      })} a las ${selectedTime} ha sido creada.`,
-    });
   };
 
   return (
@@ -242,67 +229,53 @@ export default function ReservasPage() {
           <form onSubmit={handleBookingSubmit}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Nombre</Label>
+                <Label htmlFor="name">Nombre de quien reserva</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input id="name" value={loggedInUser.name} readOnly className="pl-9" />
+                  <Input id="name" value={userName} readOnly className="pl-9" />
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label>Método de Pago</Label>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Button
-                    type="button"
-                    variant='default'
-                    className="w-full justify-start"
-                  >
-                    <img
-                      src="/credit-card-icons/visa.svg"
-                      alt="Visa"
-                      className="h-6 w-8 mr-2"
-                    />
-                    Tarjeta de Crédito/Débito
-                  </Button>
-                </div>
-              </div>
-
-              {paymentMethod === 'card' && (
-                <Card className="p-4 bg-accent/50">
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="card-holder">Nombre del Titular</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="card-holder" placeholder="Nombre completo en la tarjeta" required className="pl-9" />
-                      </div>
+               <Card className="p-4 bg-accent/50">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Método de Pago</Label>
+                     <Button variant='default' className="w-full justify-start cursor-default" type="button">
+                        <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
+                    </Button>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="card-holder">Nombre del Titular</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input id="card-holder" placeholder="Nombre completo en la tarjeta" required className="pl-9" />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="card-number">Número de Tarjeta</Label>
+                    <div className="relative">
+                      <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input id="card-number" placeholder="0000 0000 0000 0000" required className="pl-9" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="expiry-date">Vencimiento</Label>
+                       <div className="relative">
+                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                         <Input id="expiry-date" placeholder="MM/AA" required className="pl-9" />
+                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="card-number">Número de Tarjeta</Label>
+                      <Label htmlFor="cvc">CVC</Label>
                       <div className="relative">
-                        <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="card-number" placeholder="0000 0000 0000 0000" required className="pl-9" />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="space-y-2 col-span-2">
-                        <Label htmlFor="expiry-date">Vencimiento</Label>
-                         <div className="relative">
-                           <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                           <Input id="expiry-date" placeholder="MM/AA" required className="pl-9" />
-                         </div>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="cvc">CVC</Label>
-                        <div className="relative">
-                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input id="cvc" placeholder="123" required className="pl-9" />
-                        </div>
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input id="cvc" placeholder="123" required className="pl-9" />
                       </div>
                     </div>
                   </div>
-                </Card>
-              )}
+                </div>
+              </Card>
 
             </div>
             <DialogFooter>
