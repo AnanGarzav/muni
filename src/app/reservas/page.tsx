@@ -3,6 +3,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { addDays, format, isEqual, parse } from 'date-fns';
 import { es } from 'date-fns/locale';
+import jsPDF from 'jspdf';
 import {
   Calendar as CalendarIcon,
   CheckCircle,
@@ -180,44 +181,36 @@ export default function ReservasPage() {
   const handleDownloadReceipt = () => {
     if (!bookingDetails) return;
 
-    const receiptContent = `
-========================================
-    COMPROBANTE DE PAGO - RESERVA
-========================================
+    const doc = new jsPDF();
+    
+    doc.setFontSize(18);
+    doc.text("Comprobante de Pago - Reserva", 105, 20, { align: 'center' });
 
-Gracias por su pago, ${bookingDetails.name}.
+    doc.setFontSize(12);
+    doc.text(`Gracias por su pago, ${bookingDetails.name}.`, 14, 40);
+    doc.text("Su reserva ha sido confirmada.", 14, 48);
 
-Su reserva ha sido confirmada.
+    doc.setFontSize(14);
+    doc.text("Detalles de la Reserva", 14, 65);
+    doc.line(14, 66, 200, 66);
+    doc.setFontSize(12);
+    doc.text(`Fecha: ${format(bookingDetails.date, 'PPP', { locale: es })}`, 14, 75);
+    doc.text(`Hora: ${bookingDetails.time}`, 14, 82);
+    doc.text(`Reservado a nombre de: ${bookingDetails.name}`, 14, 89);
+    
+    doc.setFontSize(14);
+    doc.text("Detalles del Pago", 14, 105);
+    doc.line(14, 106, 200, 106);
+    doc.setFontSize(12);
+    doc.text(`Monto Pagado: Q${reservationCost.toFixed(2)}`, 14, 115);
+    doc.text(`ID de Transacción: ${bookingDetails.transactionId}`, 14, 122);
+    doc.text(`Fecha de Transacción: ${new Date().toLocaleString('es-GT')}`, 14, 129);
+    doc.text("Método de Pago: Tarjeta de Crédito/Débito (Prueba)", 14, 136);
 
-----------------------------------------
-        DETALLES DE LA RESERVA
-----------------------------------------
-Fecha: ${format(bookingDetails.date, 'PPP', { locale: es })}
-Hora: ${bookingDetails.time}
-Reservado a nombre de: ${bookingDetails.name}
+    doc.setFontSize(14);
+    doc.text("Municipalidad de Ipala", 105, 155, { align: 'center' });
 
-----------------------------------------
-        DETALLES DEL PAGO
-----------------------------------------
-Monto Pagado: Q${reservationCost.toFixed(2)}
-ID de Transacción: ${bookingDetails.transactionId}
-Fecha de Transacción: ${new Date().toLocaleString('es-GT')}
-Método de Pago: Tarjeta de Crédito/Débito (Prueba)
-
-========================================
-    Municipalidad de Ipala
-========================================
-    `;
-
-    const blob = new Blob([receiptContent.trim()], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `comprobante-reserva-${bookingDetails.transactionId}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    doc.save(`comprobante-reserva-${bookingDetails.transactionId}.pdf`);
   };
 
   if (!user) {
