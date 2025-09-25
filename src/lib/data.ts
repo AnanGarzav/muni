@@ -83,3 +83,42 @@ export const existingReservations: Reservation[] = [
 export const courtTimeSlots = [
     "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM"
 ];
+
+export type WaterBill = {
+  meterNumber: string;
+  name: string;
+  amount: number;
+  status: 'pendiente' | 'pagada';
+  month: string;
+};
+
+export const waterBills: WaterBill[] = [
+  {
+    meterNumber: '05-2024-12345',
+    name: 'Ángel David',
+    amount: 150.75,
+    status: 'pendiente',
+    month: 'Junio 2024'
+  },
+  {
+    meterNumber: '05-2024-67890',
+    name: 'Emma Natareno',
+    amount: 75.50,
+    status: 'pendiente',
+    month: 'Junio 2024'
+  },
+  {
+    meterNumber: '04-2023-11111',
+    name: 'Administrador del Sistema',
+    amount: 210.00,
+    status: 'pagada',
+    month: 'Mayo 2024'
+  },
+   {
+    meterNumber: '06-2024-22222',
+    name: 'Juan Pérez',
+    amount: 95.20,
+    status: 'pendiente',
+    month: 'Junio 2024'
+  }
+];
