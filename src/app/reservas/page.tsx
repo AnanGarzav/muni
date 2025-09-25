@@ -6,15 +6,16 @@ import {
   Calendar as CalendarIcon,
   CheckCircle,
   User,
-  Mail,
   Clock,
   Circle,
   CreditCard,
+  Calendar,
+  Lock,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import {
   Popover,
   PopoverContent,
@@ -42,6 +43,8 @@ import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
+type PaymentMethod = 'card' | 'transfer' | null;
+
 export default function ReservasPage() {
   const { toast } = useToast();
   const [date, setDate] = useState<Date | undefined>(addDays(new Date(), 1));
@@ -52,11 +55,18 @@ export default function ReservasPage() {
   const [bookingDetails, setBookingDetails] = useState<Reservation | null>(
     null
   );
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(null);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const disabledDays = [{ before: addDays(today, 1) }];
   const reservationCost = 35.0;
+
+  // Hardcoded user for demonstration purposes
+  const loggedInUser = {
+    name: 'Usuario de Prueba',
+    email: 'usuario@example.com',
+  };
 
   const bookedSlotsForSelectedDate = date
     ? reservations
@@ -67,6 +77,7 @@ export default function ReservasPage() {
   const handleTimeSelect = (time: string, isBooked: boolean) => {
     if (!isBooked) {
       setSelectedTime(time);
+      setPaymentMethod(null); // Reset payment method on new selection
     } else {
       toast({
         variant: 'destructive',
@@ -79,13 +90,21 @@ export default function ReservasPage() {
   const handleBookingSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!date || !selectedTime) return;
+    
+    if (!paymentMethod) {
+      toast({
+        title: 'Error en el pago',
+        description: 'Por favor, seleccione un método de pago.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
-    const formData = new FormData(e.currentTarget);
     const newBooking: Reservation = {
       date,
       time: selectedTime,
-      name: formData.get('name') as string,
-      email: formData.get('email') as string,
+      name: loggedInUser.name,
+      email: loggedInUser.email,
     };
 
     setReservations([...reservations, newBooking]);
@@ -137,7 +156,7 @@ export default function ReservasPage() {
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">
-                <Calendar
+                <CalendarComponent
                   mode="single"
                   selected={date}
                   onSelect={(d) => {
@@ -172,10 +191,7 @@ export default function ReservasPage() {
                   {courtTimeSlots.map((time) => {
                     const isBooked = bookedSlotsForSelectedDate.includes(time);
                     return (
-                      <div
-                        key={time}
-                        className="flex items-center justify-between rounded-lg border p-3"
-                      >
+                       <div key={time} className="flex items-center justify-between rounded-lg border p-3">
                         <div className="flex items-center gap-4">
                           <Clock className="h-5 w-5 text-muted-foreground" />
                           <div>
@@ -236,54 +252,74 @@ export default function ReservasPage() {
           <form onSubmit={handleBookingSubmit}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Nombre Completo</Label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="name"
-                    name="name"
-                    placeholder="Nombre completo"
-                    required
-                    className="pl-9"
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Correo Electrónico</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="Correo electrónico"
-                    required
-                    className="pl-9"
-                  />
-                </div>
-              </div>
-              <Separator />
-              <div className="space-y-2">
                 <Label>Método de Pago</Label>
                 <div className="flex flex-col sm:flex-row gap-4">
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button
+                    type="button"
+                    variant={paymentMethod === 'card' ? 'default' : 'outline'}
+                    className="w-full justify-start"
+                    onClick={() => setPaymentMethod('card')}
+                  >
                     <img
                       src="/credit-card-icons/visa.svg"
                       alt="Visa"
                       className="h-6 w-8 mr-2"
-                    />{' '}
+                    />
                     Tarjeta de Crédito/Débito
                   </Button>
-                  <Button variant="outline" className="w-full justify-start">
+                  <Button
+                    type="button"
+                    variant={paymentMethod === 'transfer' ? 'default' : 'outline'}
+                    className="w-full justify-start"
+                    onClick={() => setPaymentMethod('transfer')}
+                  >
                     <img
                       src="/credit-card-icons/bank.svg"
                       alt="Bank"
                       className="h-6 w-8 mr-2"
-                    />{' '}
+                    />
                     Transferencia
                   </Button>
                 </div>
               </div>
+
+              {paymentMethod === 'card' && (
+                <Card className="p-4 bg-accent/50">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="card-holder">Nombre del Titular</Label>
+                      <div className="relative">
+                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input id="card-holder" placeholder="Nombre completo en la tarjeta" required className="pl-9" />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="card-number">Número de Tarjeta</Label>
+                      <div className="relative">
+                        <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input id="card-number" placeholder="0000 0000 0000 0000" required className="pl-9" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="space-y-2 col-span-2">
+                        <Label htmlFor="expiry-date">Vencimiento</Label>
+                         <div className="relative">
+                           <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                           <Input id="expiry-date" placeholder="MM/AA" required className="pl-9" />
+                         </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="cvc">CVC</Label>
+                        <div className="relative">
+                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <Input id="cvc" placeholder="123" required className="pl-9" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              )}
+
             </div>
             <DialogFooter>
               <Button

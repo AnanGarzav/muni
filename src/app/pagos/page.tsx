@@ -25,7 +25,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { Droplets, Flower2, Download, CheckCircle, User, Calculator } from 'lucide-react';
+import { Droplets, Flower2, Download, CheckCircle, User, Calculator, CreditCard, Calendar, Lock } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Select,
@@ -36,8 +36,11 @@ import {
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 
 type PaymentType = 'agua' | 'ornato';
+type PaymentMethod = 'card' | 'transfer' | null;
+
 
 const ornatoOptions = [
     { value: '4.00', label: 'Q4.00 (Primer DPI o ingresos hasta Q500)' },
@@ -68,7 +71,6 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
     useEffect(() => {
         if(isFirstDPI) {
             const amount = '4.00';
-            const recommendedOption = ornatoOptions.find(opt => opt.value === amount);
             const message = `Le corresponde pagar: Q${amount}. (PRIMER DPI)`;
             setResult({ amount, message });
             onAmountCalculated(amount, true);
@@ -77,6 +79,7 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
             if (result && result.message.includes('PRIMER DPI')) {
                  setResult(null);
             }
+             onAmountCalculated('', false);
         }
     }, [isFirstDPI]);
 
@@ -98,7 +101,7 @@ const OrnatoCalculator = ({ onAmountCalculated }: { onAmountCalculated: (amount:
         const recommendedOption = ornatoOptions.find(opt => opt.value === amount);
         const message = `Le corresponde pagar: Q${amount}. ${recommendedOption ? `(${recommendedOption.label.split(' (')[1]}` : ''}`;
         setResult({ amount, message });
-        onAmountCalculated(amount);
+        onAmountCalculated(amount, false);
     };
     
     return (
@@ -150,6 +153,7 @@ export default function PagosPage() {
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [paymentDetails, setPaymentDetails] = useState<{type: string, amount: string, name: string} | null>(null);
   const [ornatoPaymentAmount, setOrnatoPaymentAmount] = useState<string>('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(null);
 
 
   const handlePayment = (e: React.FormEvent<HTMLFormElement>, type: PaymentType) => {
@@ -171,6 +175,14 @@ export default function PagosPage() {
             variant: "destructive",
         })
         return;
+    }
+     if (!paymentMethod) {
+      toast({
+        title: 'Error en el pago',
+        description: 'Por favor, seleccione un método de pago.',
+        variant: 'destructive',
+      });
+      return;
     }
 
     setPaymentDetails({
@@ -227,14 +239,51 @@ export default function PagosPage() {
         <div className="space-y-2">
           <Label>Método de Pago</Label>
           <div className="flex flex-col sm:flex-row gap-4">
-             <Button variant="outline" className="w-full justify-start">
+             <Button variant={paymentMethod === 'card' ? 'default' : 'outline'} className="w-full justify-start" onClick={() => setPaymentMethod('card')} type="button">
                 <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
             </Button>
-             <Button variant="outline" className="w-full justify-start">
+             <Button variant={paymentMethod === 'transfer' ? 'default' : 'outline'} className="w-full justify-start" onClick={() => setPaymentMethod('transfer')} type="button">
                 <img src="/credit-card-icons/bank.svg" alt="Bank" className="h-6 w-8 mr-2" /> Transferencia Bancaria
             </Button>
           </div>
         </div>
+
+        {paymentMethod === 'card' && (
+          <Card className="p-4 bg-accent/50">
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="card-holder">Nombre del Titular</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input id="card-holder" placeholder="Nombre completo en la tarjeta" required className="pl-9" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="card-number">Número de Tarjeta</Label>
+                <div className="relative">
+                  <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input id="card-number" placeholder="0000 0000 0000 0000" required className="pl-9" />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="space-y-2 col-span-2">
+                  <Label htmlFor="expiry-date">Vencimiento</Label>
+                  <div className="relative">
+                    <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input id="expiry-date" placeholder="MM/AA" required className="pl-9" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="cvc">CVC</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input id="cvc" placeholder="123" required className="pl-9" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Card>
+        )}
       </CardContent>
       <CardFooter>
         <Button className="w-full" type="submit">
@@ -276,9 +325,10 @@ export default function PagosPage() {
         </TabsContent>
         <TabsContent value="ornato">
           <OrnatoCalculator onAmountCalculated={(amount, isFirstDPI) => {
-              setOrnatoPaymentAmount(amount);
               if (isFirstDPI) {
-                  // This is a direct action from the checkbox, let's keep it simple
+                setOrnatoPaymentAmount(amount);
+              } else if (!ornatoPaymentAmount.includes('.')) { 
+                setOrnatoPaymentAmount(amount);
               }
           }} />
           <Card>
