@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { addDays, format, isBefore, startOfToday, isEqual } from 'date-fns';
+import { addDays, format, isEqual } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
   Calendar as CalendarIcon,
@@ -8,11 +8,9 @@ import {
   User,
   Mail,
   Clock,
-  CircleDot,
   Circle,
   CreditCard,
 } from 'lucide-react';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -22,7 +20,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -36,28 +40,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
 import { Separator } from '@/components/ui/separator';
-
-const COLORS = {
-  available: 'hsl(var(--primary))',
-  booked: 'hsl(var(--destructive))',
-  hover: 'hsl(var(--accent))',
-};
-
-
-const CustomTooltip = ({ active, payload }: any) => {
-  if (active && payload && payload.length) {
-    const data = payload[0].payload;
-    return (
-      <div className="bg-background border p-2 rounded-lg shadow-lg">
-        <p className="font-bold">{`Hora: ${data.time}`}</p>
-        <p style={{ color: data.fill }}>{data.status}</p>
-      </div>
-    );
-  }
-
-  return null;
-};
-
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function ReservasPage() {
   const { toast } = useToast();
@@ -70,27 +53,24 @@ export default function ReservasPage() {
     null
   );
 
-  const today = startOfToday();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
   const disabledDays = [{ before: addDays(today, 1) }];
   const reservationCost = 35.0;
 
   const bookedSlotsForSelectedDate = date
-    ? reservations.filter((r) => isEqual(new Date(r.date), date)).map((r) => r.time)
+    ? reservations
+        .filter((r) => isEqual(new Date(r.date), date))
+        .map((r) => r.time)
     : [];
 
-  const pieData = courtTimeSlots.map((time) => ({
-    time,
-    value: 1,
-    status: bookedSlotsForSelectedDate.includes(time) ? 'Ocupado' : 'Disponible',
-  }));
-
-  const handleTimeSelect = (time: string, status: string) => {
-    if (status === 'Disponible') {
+  const handleTimeSelect = (time: string, isBooked: boolean) => {
+    if (!isBooked) {
       setSelectedTime(time);
     } else {
-       toast({
-        variant: "destructive",
-        title: "Horario No Disponible",
+      toast({
+        variant: 'destructive',
+        title: 'Horario No Disponible',
         description: `El horario de las ${time} ya se encuentra reservado.`,
       });
     }
@@ -162,10 +142,9 @@ export default function ReservasPage() {
                   selected={date}
                   onSelect={(d) => {
                     if (!d) return;
-                    // set date to start of day to compare correctly
                     const selectedDate = new Date(d);
-                    selectedDate.setHours(0,0,0,0);
-                    setDate(selectedDate)
+                    selectedDate.setHours(0, 0, 0, 0);
+                    setDate(selectedDate);
                   }}
                   disabled={disabledDays}
                   initialFocus
@@ -183,31 +162,53 @@ export default function ReservasPage() {
               {date ? format(date, 'PPP', { locale: es }) : '...'}
             </CardTitle>
             <CardDescription>
-                Haga clic en un segmento del gráfico para reservar.
+              Seleccione un horario para continuar con su reserva.
             </CardDescription>
           </CardHeader>
-          <CardContent className="min-h-[350px]">
+          <CardContent className="pr-2">
             {date ? (
-                <ResponsiveContainer width="100%" height={350}>
-                    <PieChart>
-                    <Tooltip content={<CustomTooltip />} />
-                    <Pie
-                        data={pieData}
-                        dataKey="value"
-                        nameKey="time"
-                        cx="50%"
-                        cy="50%"
-                        outerRadius={120}
-                        label={({ time }) => time}
-                        onClick={(data) => handleTimeSelect(data.time, data.status)}
-                         style={{ cursor: 'pointer' }}
-                    >
-                        {pieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.status === 'Disponible' ? COLORS.available : COLORS.booked} stroke={COLORS.hover} />
-                        ))}
-                    </Pie>
-                    </PieChart>
-              </ResponsiveContainer>
+              <ScrollArea className="h-[350px] w-full">
+                <div className="space-y-4 pr-4">
+                  {courtTimeSlots.map((time) => {
+                    const isBooked = bookedSlotsForSelectedDate.includes(time);
+                    return (
+                      <div
+                        key={time}
+                        className="flex items-center justify-between rounded-lg border p-3"
+                      >
+                        <div className="flex items-center gap-4">
+                          <Clock className="h-5 w-5 text-muted-foreground" />
+                          <div>
+                            <p className="font-medium">{time}</p>
+                            <div className="flex items-center gap-2 text-sm">
+                              <Circle
+                                className={cn(
+                                  'h-3 w-3',
+                                  isBooked ? 'fill-red-500 text-red-500' : 'fill-green-500 text-green-500'
+                                )}
+                              />
+                              <span
+                                className={cn(
+                                  isBooked ? 'text-red-500' : 'text-green-500'
+                                )}
+                              >
+                                {isBooked ? 'Ocupado' : 'Libre'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          onClick={() => handleTimeSelect(time, isBooked)}
+                          disabled={isBooked}
+                        >
+                          Reservar
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </ScrollArea>
             ) : (
               <p className="text-muted-foreground text-center pt-16">
                 Por favor, seleccione una fecha para ver los horarios.
@@ -266,7 +267,12 @@ export default function ReservasPage() {
                 <Label>Método de Pago</Label>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button variant="outline" className="w-full justify-start">
-                    <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
+                    <img
+                      src="/credit-card-icons/visa.svg"
+                      alt="Visa"
+                      className="h-6 w-8 mr-2"
+                    />{' '}
+                    Tarjeta de Crédito/Débito
                   </Button>
                   <Button variant="outline" className="w-full justify-start">
                     <img
