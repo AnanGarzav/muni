@@ -3,7 +3,7 @@
 import { useContext } from 'react';
 import DocumentSummarizer from './document-summarizer';
 import { Button } from '@/components/ui/button';
-import { Upload } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { UserContext } from '@/components/main-layout';
 
 export default function InformacionPage() {
@@ -20,8 +20,8 @@ export default function InformacionPage() {
         </div>
         {user?.role === 'admin' && (
           <Button>
-            <Upload className="mr-2 h-4 w-4" />
-            Subir Documento
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Crear Nuevo
           </Button>
         )}
       </div>

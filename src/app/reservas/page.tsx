@@ -1,7 +1,7 @@
 
 'use client';
 import React, { useState, useContext, useEffect } from 'react';
-import { addDays, format, isEqual } from 'date-fns';
+import { addDays, format, isEqual, parse } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
   Calendar as CalendarIcon,
@@ -12,6 +12,7 @@ import {
   CreditCard,
   Calendar,
   Lock,
+  Users,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -44,6 +45,61 @@ import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { UserContext } from '@/components/main-layout';
 import { useRouter } from 'next/navigation';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+
+const AdminReservationList = ({ reservations }: { reservations: Reservation[] }) => {
+    const sortedReservations = [...reservations].sort((a, b) => {
+        const dateA = a.date.getTime();
+        const dateB = b.date.getTime();
+        if (dateA !== dateB) {
+            return dateA - dateB;
+        }
+        // Assuming time is in "h:mm A" format
+        const timeA = parse(a.time, 'h:mm a', new Date());
+        const timeB = parse(b.time, 'h:mm a', new Date());
+        return timeA.getTime() - timeB.getTime();
+    });
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <Users className="h-6 w-6" />
+          <CardTitle>Listado de Reservas</CardTitle>
+        </div>
+        <CardDescription>
+          Vista de todas las reservas de la cancha municipal.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ScrollArea className="h-[400px]">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Fecha</TableHead>
+                <TableHead>Hora</TableHead>
+                <TableHead>Reservado por</TableHead>
+                <TableHead>Email</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sortedReservations.map((reservation, index) => (
+                <TableRow key={index}>
+                  <TableCell className="font-medium">{format(reservation.date, 'PPP', { locale: es })}</TableCell>
+                  <TableCell>{reservation.time}</TableCell>
+                  <TableCell>{reservation.name}</TableCell>
+                  <TableCell>{reservation.email}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </ScrollArea>
+      </CardContent>
+    </Card>
+  );
+};
+
 
 export default function ReservasPage() {
   const { toast } = useToast();
@@ -126,6 +182,10 @@ export default function ReservasPage() {
         <p>Redirigiendo a la página de inicio de sesión...</p>
       </div>
     );
+  }
+
+  if (user.role === 'admin') {
+      return <AdminReservationList reservations={reservations} />;
   }
 
   return (
@@ -263,7 +323,7 @@ export default function ReservasPage() {
                 <Label htmlFor="name">Nombre de quien reserva</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input id="name" value={user?.name || ''} readOnly className="pl-9" />
+                  <Input id="name" value={user?.name || ''} readOnly className="pl-9 bg-muted/50" />
                 </div>
               </div>
 

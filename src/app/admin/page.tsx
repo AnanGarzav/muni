@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { DollarSign, CalendarCheck, CreditCard, Users, Droplets, Flower2 } from 'lucide-react';
+import { DollarSign, CalendarCheck, CreditCard, Users, Droplets, Flower2, BarChart3, Clock } from 'lucide-react';
 import { MonthlyRevenueChart } from './monthly-revenue-chart';
 
 const ornatoStats = [
@@ -27,10 +27,10 @@ export default function AdminPage() {
       description: '+5.2% desde el mes pasado',
     },
     {
-      title: 'Reservas (Hoy)',
-      value: '14',
+      title: 'Reservas (Mes)',
+      value: '42',
       icon: <CalendarCheck className="h-4 w-4 text-muted-foreground" />,
-      description: '+3 que ayer',
+      description: '14 activas para hoy',
     },
     {
       title: 'Pagos Procesados (Hoy)',
@@ -66,7 +66,7 @@ export default function AdminPage() {
         ))}
       </div>
 
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
          <Card>
             <CardHeader>
                 <div className="flex items-center gap-3">
@@ -112,6 +112,31 @@ export default function AdminPage() {
                     <span className="text-2xl font-bold">Q24.14</span>
                 </div>
             </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <BarChart3 className="h-6 w-6" />
+              <CardTitle>Uso de la Cancha Municipal (Mes)</CardTitle>
+            </div>
+            <CardDescription>
+              Estadísticas de uso y horarios más populares.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Total de Reservas</span>
+              <span className="text-2xl font-bold">42</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Ingresos por Reservas</span>
+              <span className="text-2xl font-bold">Q1,470.00</span>
+            </div>
+            <div className="flex justify-between items-center">
+                <span className="text-muted-foreground flex items-center gap-2"><Clock className="h-4 w-4" /> Horario Pico</span>
+                <span className="font-bold">6:00 PM</span>
+            </div>
+          </CardContent>
         </Card>
       </div>
 
