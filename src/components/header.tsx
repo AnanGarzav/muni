@@ -1,3 +1,4 @@
+
 'use client';
 import { useContext } from 'react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -9,16 +10,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { CircleUser, LifeBuoy, LogOut, Settings } from 'lucide-react';
+import { LifeBuoy, LogOut, Settings, LogIn } from 'lucide-react';
 import { useSidebar } from './ui/sidebar';
 import { UserContext } from './main-layout';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 
 export function Header({ children }: { children?: React.ReactNode }) {
   const { isMobile } = useSidebar();
-  const { userName } = useContext(UserContext);
+  const { user, logout } = useContext(UserContext);
+  const router = useRouter();
+
+  const handleLogout = () => {
+    logout();
+  };
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
@@ -29,27 +37,36 @@ export function Header({ children }: { children?: React.ReactNode }) {
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="icon" className="rounded-full">
               <Avatar>
-                 <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
+                 <AvatarFallback>{user ? user.name.charAt(0) : '?'}</AvatarFallback>
               </Avatar>
               <span className="sr-only">Toggle user menu</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Mi Cuenta ({userName})</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <Settings className="mr-2 h-4 w-4" />
-              <span>Configuración</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <LifeBuoy className="mr-2 h-4 w-4" />
-              <span>Soporte</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>
-              <LogOut className="mr-2 h-4 w-4" />
-              <span>Cerrar Sesión</span>
-            </DropdownMenuItem>
+            {user ? (
+              <>
+                <DropdownMenuLabel>Mi Cuenta ({user.name})</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>
+                  <Settings className="mr-2 h-4 w-4" />
+                  <span>Configuración</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <LifeBuoy className="mr-2 h-4 w-4" />
+                  <span>Soporte</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Cerrar Sesión</span>
+                </DropdownMenuItem>
+              </>
+            ) : (
+              <DropdownMenuItem onClick={() => router.push('/login')}>
+                <LogIn className="mr-2 h-4 w-4" />
+                <span>Iniciar Sesión</span>
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

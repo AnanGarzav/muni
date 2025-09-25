@@ -1,3 +1,4 @@
+
 'use client';
 import { useContext } from 'react';
 import DocumentSummarizer from './document-summarizer';
@@ -6,7 +7,7 @@ import { Upload } from 'lucide-react';
 import { UserContext } from '@/components/main-layout';
 
 export default function InformacionPage() {
-  const { userRole } = useContext(UserContext);
+  const { user } = useContext(UserContext);
 
   return (
     <>
@@ -17,7 +18,7 @@ export default function InformacionPage() {
             Acceda a reglamentos, acuerdos, presupuestos y formularios municipales.
           </p>
         </div>
-        {userRole === 'admin' && (
+        {user?.role === 'admin' && (
           <Button>
             <Upload className="mr-2 h-4 w-4" />
             Subir Documento

@@ -1,5 +1,7 @@
+
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   SidebarProvider,
   Sidebar,
@@ -21,42 +23,66 @@ import {
   Shield,
   Landmark,
   UserPlus,
-  Users,
+  LogIn,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Label } from '@/components/ui/label';
 
-export const UserContext = React.createContext({
-  userRole: 'usuario',
-  setUserRole: (role: string) => {},
-  userName: 'Ángel',
+type User = {
+  name: string;
+  role: 'usuario' | 'admin';
+};
+
+export const UserContext = React.createContext<{
+  user: User | null;
+  login: (user: User) => void;
+  logout: () => void;
+}>({
+  user: null,
+  login: () => {},
+  logout: () => {},
 });
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [userRole, setUserRole] = useState('usuario');
-  const userName = userRole === 'admin' ? 'Administrador' : 'Ángel';
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
 
+  useEffect(() => {
+    // On initial load, check if we should be on the login page
+    if (!user && pathname !== '/login' && pathname !== '/registro') {
+       // Allow access to home page even if not logged in
+      if (pathname !== '/') {
+        // router.push('/login');
+      }
+    }
+  }, [user, pathname, router]);
+
+  const login = (loggedInUser: User) => {
+    setUser(loggedInUser);
+  };
+
+  const logout = () => {
+    setUser(null);
+    router.push('/login');
+  };
+  
   const menuItems = [
     { href: '/', label: 'Inicio', icon: LayoutDashboard },
     { href: '/pagos', label: 'Pagos', icon: CreditCard },
     { href: '/reservas', label: 'Reservas', icon: CalendarDays },
     { href: '/informacion', label: 'Información', icon: FileText },
-    { href: '/registro', label: 'Registro', icon: UserPlus },
   ];
+  
+  const authMenuItems = user
+    ? [{ href: '/admin', label: 'Panel', icon: Shield, adminOnly: true }]
+    : [
+        { href: '/login', label: 'Iniciar Sesión', icon: LogIn, adminOnly: false },
+        { href: '/registro', label: 'Registro', icon: UserPlus, adminOnly: false },
+      ];
 
-  const adminMenuItems = [{ href: '/admin', label: 'Panel', icon: Shield }];
 
   return (
-    <UserContext.Provider value={{ userRole, setUserRole, userName }}>
+    <UserContext.Provider value={{ user, login, logout }}>
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader className="p-4">
@@ -90,45 +116,28 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             </SidebarMenu>
             <SidebarSeparator className="my-4" />
             <SidebarMenu>
-              {adminMenuItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname.startsWith(item.href)}
-                    tooltip={item.label}
-                  >
-                    <Link href={item.href}>
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {authMenuItems.map((item) => {
+                 if (item.adminOnly && user?.role !== 'admin') {
+                    return null;
+                 }
+                 return (
+                    <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                        asChild
+                        isActive={pathname.startsWith(item.href)}
+                        tooltip={item.label}
+                    >
+                        <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                        </Link>
+                    </SidebarMenuButton>
+                    </SidebarMenuItem>
+                 )
+              })}
             </SidebarMenu>
           </SidebarContent>
           <SidebarFooter>
-            <div className="p-4 space-y-2 group-data-[collapsed=icon]:hidden">
-                <Label className="text-xs text-sidebar-foreground/70">Simular Rol:</Label>
-                 <Select value={userRole} onValueChange={setUserRole}>
-                  <SelectTrigger className="w-full bg-sidebar-accent border-sidebar-border text-sidebar-foreground">
-                    <SelectValue placeholder="Seleccionar rol" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="usuario">
-                        <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4" />
-                            <span>Usuario (Ángel)</span>
-                        </div>
-                    </SelectItem>
-                    <SelectItem value="admin">
-                         <div className="flex items-center gap-2">
-                            <Shield className="h-4 w-4" />
-                            <span>Admin</span>
-                        </div>
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-            </div>
             <div
               className="group-data-[collapsed=icon]:hidden text-4xl text-center p-4"
               style={{
@@ -143,9 +152,11 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         </Sidebar>
         <SidebarInset>
           <Header>
-            <div className="text-sm text-muted-foreground">
-              Sesión iniciada como: <span className="font-semibold text-foreground">{userName}</span>
-            </div>
+            {user && (
+                 <div className="text-sm text-muted-foreground">
+                    Sesión iniciada como: <span className="font-semibold text-foreground">{user.name}</span>
+                </div>
+            )}
           </Header>
           <div className="p-4 md:p-6 lg:p-8">{children}</div>
         </SidebarInset>

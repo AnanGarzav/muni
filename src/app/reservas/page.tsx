@@ -1,5 +1,6 @@
+
 'use client';
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { addDays, format, isEqual } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -42,9 +43,11 @@ import { Label } from '@/components/ui/label';
 import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { UserContext } from '@/components/main-layout';
+import { useRouter } from 'next/navigation';
 
 export default function ReservasPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const [date, setDate] = useState<Date | undefined>(addDays(new Date(), 1));
   const [reservations, setReservations] =
     useState<Reservation[]>(existingReservations);
@@ -54,7 +57,18 @@ export default function ReservasPage() {
     null
   );
 
-  const { userName } = useContext(UserContext);
+  const { user } = useContext(UserContext);
+
+  useEffect(() => {
+    if (!user) {
+      toast({
+        title: "Requiere Iniciar Sesión",
+        description: "Debe iniciar sesión para hacer una reserva.",
+        variant: "destructive"
+      });
+      router.push('/login');
+    }
+  }, [user, router, toast]);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -69,6 +83,15 @@ export default function ReservasPage() {
     : [];
 
   const handleTimeSelect = (time: string, isBooked: boolean) => {
+    if (!user) {
+      toast({
+        title: "Requiere Iniciar Sesión",
+        description: "Debe iniciar sesión para hacer una reserva.",
+        variant: "destructive"
+      });
+      router.push('/login');
+      return;
+    }
     if (!isBooked) {
       setSelectedTime(time);
     } else {
@@ -82,13 +105,13 @@ export default function ReservasPage() {
 
   const handleBookingSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!date || !selectedTime) return;
+    if (!date || !selectedTime || !user) return;
 
     const newBooking: Reservation = {
       date,
       time: selectedTime,
-      name: userName,
-      email: `${userName.toLowerCase().replace(' ', '.')}@example.com`,
+      name: user.name,
+      email: `${user.name.toLowerCase().replace(' ', '.')}@example.com`,
     };
 
     setReservations([...reservations, newBooking]);
@@ -96,6 +119,14 @@ export default function ReservasPage() {
     setSelectedTime(null);
     setShowConfirmationModal(true);
   };
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p>Redirigiendo a la página de inicio de sesión...</p>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -232,7 +263,7 @@ export default function ReservasPage() {
                 <Label htmlFor="name">Nombre de quien reserva</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input id="name" value={userName} readOnly className="pl-9" />
+                  <Input id="name" value={user?.name || ''} readOnly className="pl-9" />
                 </div>
               </div>
 
