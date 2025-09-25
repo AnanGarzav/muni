@@ -252,6 +252,14 @@ export default function ReservasPage() {
           <form onSubmit={handleBookingSubmit}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
+                <Label htmlFor="name">Nombre</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input id="name" value={loggedInUser.name} readOnly className="pl-9" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
                 <Label>Método de Pago</Label>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
