@@ -43,7 +43,7 @@ import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-type PaymentMethod = 'card' | 'transfer' | null;
+type PaymentMethod = 'card' | null;
 
 export default function ReservasPage() {
   const { toast } = useToast();
@@ -55,7 +55,7 @@ export default function ReservasPage() {
   const [bookingDetails, setBookingDetails] = useState<Reservation | null>(
     null
   );
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(null);
+  const paymentMethod: PaymentMethod = 'card';
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -77,7 +77,6 @@ export default function ReservasPage() {
   const handleTimeSelect = (time: string, isBooked: boolean) => {
     if (!isBooked) {
       setSelectedTime(time);
-      setPaymentMethod(null); // Reset payment method on new selection
     } else {
       toast({
         variant: 'destructive',
@@ -90,15 +89,6 @@ export default function ReservasPage() {
   const handleBookingSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!date || !selectedTime) return;
-    
-    if (!paymentMethod) {
-      toast({
-        title: 'Error en el pago',
-        description: 'Por favor, seleccione un método de pago.',
-        variant: 'destructive',
-      });
-      return;
-    }
 
     const newBooking: Reservation = {
       date,
@@ -264,9 +254,8 @@ export default function ReservasPage() {
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
                     type="button"
-                    variant={paymentMethod === 'card' ? 'default' : 'outline'}
+                    variant='default'
                     className="w-full justify-start"
-                    onClick={() => setPaymentMethod('card')}
                   >
                     <img
                       src="/credit-card-icons/visa.svg"
@@ -274,19 +263,6 @@ export default function ReservasPage() {
                       className="h-6 w-8 mr-2"
                     />
                     Tarjeta de Crédito/Débito
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={paymentMethod === 'transfer' ? 'default' : 'outline'}
-                    className="w-full justify-start"
-                    onClick={() => setPaymentMethod('transfer')}
-                  >
-                    <img
-                      src="/credit-card-icons/bank.svg"
-                      alt="Bank"
-                      className="h-6 w-8 mr-2"
-                    />
-                    Transferencia
                   </Button>
                 </div>
               </div>

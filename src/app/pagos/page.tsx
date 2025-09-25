@@ -39,7 +39,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
 
 type PaymentType = 'agua' | 'ornato';
-type PaymentMethod = 'card' | 'transfer' | null;
+type PaymentMethod = 'card' | null;
 
 
 const ornatoOptions = [
@@ -153,7 +153,7 @@ export default function PagosPage() {
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [paymentDetails, setPaymentDetails] = useState<{type: string, amount: string, name: string} | null>(null);
   const [ornatoPaymentAmount, setOrnatoPaymentAmount] = useState<string>('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(null);
+  const paymentMethod: PaymentMethod = 'card';
 
 
   const handlePayment = (e: React.FormEvent<HTMLFormElement>, type: PaymentType) => {
@@ -175,14 +175,6 @@ export default function PagosPage() {
             variant: "destructive",
         })
         return;
-    }
-     if (!paymentMethod) {
-      toast({
-        title: 'Error en el pago',
-        description: 'Por favor, seleccione un método de pago.',
-        variant: 'destructive',
-      });
-      return;
     }
 
     setPaymentDetails({
@@ -239,11 +231,8 @@ export default function PagosPage() {
         <div className="space-y-2">
           <Label>Método de Pago</Label>
           <div className="flex flex-col sm:flex-row gap-4">
-             <Button variant={paymentMethod === 'card' ? 'default' : 'outline'} className="w-full justify-start" onClick={() => setPaymentMethod('card')} type="button">
+             <Button variant='default' className="w-full justify-start" type="button">
                 <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
-            </Button>
-             <Button variant={paymentMethod === 'transfer' ? 'default' : 'outline'} className="w-full justify-start" onClick={() => setPaymentMethod('transfer')} type="button">
-                <img src="/credit-card-icons/bank.svg" alt="Bank" className="h-6 w-8 mr-2" /> Transferencia Bancaria
             </Button>
           </div>
         </div>
