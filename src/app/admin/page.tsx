@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -5,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { DollarSign, CalendarCheck, CreditCard, Users, Droplets, Flower2, BarChart3, Clock } from 'lucide-react';
+import { DollarSign, CalendarCheck, CreditCard, Droplets, Flower2, BarChart3, Clock } from 'lucide-react';
 import { MonthlyRevenueChart } from './monthly-revenue-chart';
 
 const ornatoStats = [

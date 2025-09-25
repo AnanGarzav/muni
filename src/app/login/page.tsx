@@ -21,25 +21,32 @@ export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { login } = useContext(UserContext);
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // Simulating login logic
-    if (email === 'admin' && password === '123') {
+    if (username === 'admin' && password === '123') {
       login({ name: 'Administrador', role: 'admin' });
       toast({
         title: 'Inicio de Sesión Exitoso',
         description: 'Bienvenido, Administrador.',
       });
       router.push('/admin');
-    } else if (email === 'angel' && password === '123') {
+    } else if (username === 'angel' && password === '123') {
       login({ name: 'Ángel', role: 'usuario' });
       toast({
         title: 'Inicio de Sesión Exitoso',
         description: 'Bienvenido, Ángel.',
+      });
+      router.push('/');
+    } else if (username === 'emma' && password === '123') {
+      login({ name: 'Emma', role: 'empleado' });
+      toast({
+        title: 'Inicio de Sesión Exitoso',
+        description: 'Bienvenida, Emma.',
       });
       router.push('/');
     } else {
@@ -73,17 +80,17 @@ export default function LoginPage() {
           <form onSubmit={handleLogin}>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Usuario</Label>
+                <Label htmlFor="username">Usuario</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    id="email"
-                    name="email"
-                    placeholder="angel o admin"
+                    id="username"
+                    name="username"
+                    placeholder="Usuario"
                     required
                     className="pl-9"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
                   />
                 </div>
               </div>

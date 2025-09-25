@@ -29,7 +29,7 @@ import Link from 'next/link';
 
 type User = {
   name: string;
-  role: 'usuario' | 'admin';
+  role: 'usuario' | 'admin' | 'empleado';
 };
 
 export const UserContext = React.createContext<{
@@ -154,7 +154,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <Header>
             {user && (
                  <div className="text-sm text-muted-foreground">
-                    Sesión iniciada como: <span className="font-semibold text-foreground">{user.name}</span>
+                    Sesión iniciada como: <span className="font-semibold text-foreground">{user.name} ({user.role})</span>
                 </div>
             )}
           </Header>
