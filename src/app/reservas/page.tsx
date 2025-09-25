@@ -75,7 +75,7 @@ export default function ReservasPage() {
   const reservationCost = 35.0;
 
   const bookedSlotsForSelectedDate = date
-    ? reservations.filter((r) => isEqual(r.date, date)).map((r) => r.time)
+    ? reservations.filter((r) => isEqual(new Date(r.date), date)).map((r) => r.time)
     : [];
 
   const pieData = courtTimeSlots.map((time) => ({
@@ -160,7 +160,13 @@ export default function ReservasPage() {
                 <Calendar
                   mode="single"
                   selected={date}
-                  onSelect={setDate}
+                  onSelect={(d) => {
+                    if (!d) return;
+                    // set date to start of day to compare correctly
+                    const selectedDate = new Date(d);
+                    selectedDate.setHours(0,0,0,0);
+                    setDate(selectedDate)
+                  }}
                   disabled={disabledDays}
                   initialFocus
                   locale={es}

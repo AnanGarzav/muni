@@ -50,27 +50,36 @@ export type Reservation = {
     email: string;
 };
 
+const twoDaysFromNow = new Date();
+twoDaysFromNow.setDate(twoDaysFromNow.getDate() + 2);
+twoDaysFromNow.setHours(0,0,0,0);
+
+const fiveDaysFromNow = new Date();
+fiveDaysFromNow.setDate(fiveDaysFromNow.getDate() + 5);
+fiveDaysFromNow.setHours(0,0,0,0);
+
+
 export const existingReservations: Reservation[] = [
     {
-        date: new Date(new Date().setDate(new Date().getDate() + 2)),
-        time: "10:00",
+        date: twoDaysFromNow,
+        time: "10:00 AM",
         name: "Juan Pérez",
         email: "juan.perez@example.com"
     },
     {
-        date: new Date(new Date().setDate(new Date().getDate() + 2)),
-        time: "14:00",
+        date: twoDaysFromNow,
+        time: "2:00 PM",
         name: "Ana Gómez",
         email: "ana.gomez@example.com"
     },
     {
-        date: new Date(new Date().setDate(new Date().getDate() + 5)),
-        time: "09:00",
+        date: fiveDaysFromNow,
+        time: "9:00 AM",
         name: "Carlos Ruiz",
         email: "carlos.ruiz@example.com"
     }
 ];
 
 export const courtTimeSlots = [
-    "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"
+    "9:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM", "8:00 PM", "9:00 PM", "10:00 PM"
 ];
