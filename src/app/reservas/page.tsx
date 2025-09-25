@@ -14,6 +14,7 @@ import {
   Lock,
   Users,
   List,
+  Download,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -107,13 +108,10 @@ export default function ReservasPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [date, setDate] = useState<Date | undefined>(addDays(new Date(), 1));
-  const [reservations, setReservations] =
-    useState<Reservation[]>(existingReservations);
+  const [reservations, setReservations] = useState<Reservation[]>(existingReservations);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
-  const [bookingDetails, setBookingDetails] = useState<Reservation | null>(
-    null
-  );
+  const [bookingDetails, setBookingDetails] = useState<Reservation & { transactionId: string } | null>(null);
   const [showAdminList, setShowAdminList] = useState(false);
 
   const { user } = useContext(UserContext);
@@ -166,7 +164,7 @@ export default function ReservasPage() {
     e.preventDefault();
     if (!date || !selectedTime || !user) return;
 
-    const newBooking: Reservation = {
+    const newBooking = {
       date,
       time: selectedTime,
       name: user.name,
@@ -174,9 +172,52 @@ export default function ReservasPage() {
     };
 
     setReservations([...reservations, newBooking]);
-    setBookingDetails(newBooking);
+    setBookingDetails({ ...newBooking, transactionId: (Math.random() * 1000000000).toFixed(0) });
     setSelectedTime(null);
     setShowConfirmationModal(true);
+  };
+
+  const handleDownloadReceipt = () => {
+    if (!bookingDetails) return;
+
+    const receiptContent = `
+========================================
+    COMPROBANTE DE PAGO - RESERVA
+========================================
+
+Gracias por su pago, ${bookingDetails.name}.
+
+Su reserva ha sido confirmada.
+
+----------------------------------------
+        DETALLES DE LA RESERVA
+----------------------------------------
+Fecha: ${format(bookingDetails.date, 'PPP', { locale: es })}
+Hora: ${bookingDetails.time}
+Reservado a nombre de: ${bookingDetails.name}
+
+----------------------------------------
+        DETALLES DEL PAGO
+----------------------------------------
+Monto Pagado: Q${reservationCost.toFixed(2)}
+ID de Transacción: ${bookingDetails.transactionId}
+Fecha de Transacción: ${new Date().toLocaleString('es-GT')}
+Método de Pago: Tarjeta de Crédito/Débito (Prueba)
+
+========================================
+    Municipalidad de Ipala
+========================================
+    `;
+
+    const blob = new Blob([receiptContent.trim()], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `comprobante-reserva-${bookingDetails.transactionId}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   if (!user) {
@@ -330,7 +371,7 @@ export default function ReservasPage() {
                <Card className="p-4 bg-accent/50">
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label>Método de Pago</Label>
+                    <Label>Método de Pago (Datos de Prueba)</Label>
                      <Button variant='default' className="w-full justify-start cursor-default" type="button">
                         <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
                     </Button>
@@ -339,14 +380,14 @@ export default function ReservasPage() {
                     <Label htmlFor="card-holder">Nombre del Titular</Label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input id="card-holder" placeholder="Nombre completo en la tarjeta" required className="pl-9" />
+                      <Input id="card-holder" value={user?.name || 'Usuario de Prueba'} readOnly className="pl-9 bg-muted/50" />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="card-number">Número de Tarjeta</Label>
                     <div className="relative">
                       <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input id="card-number" placeholder="0000 0000 0000 0000" required className="pl-9" />
+                      <Input id="card-number" value="4242 4242 4242 4242" readOnly className="pl-9 bg-muted/50" />
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-4">
@@ -354,14 +395,14 @@ export default function ReservasPage() {
                       <Label htmlFor="expiry-date">Vencimiento</Label>
                        <div className="relative">
                          <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                         <Input id="expiry-date" placeholder="MM/AA" required className="pl-9" />
+                         <Input id="expiry-date" value="12/26" readOnly className="pl-9 bg-muted/50" />
                        </div>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="cvc">CVC</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input id="cvc" placeholder="123" required className="pl-9" />
+                        <Input id="cvc" value="123" readOnly className="pl-9 bg-muted/50" />
                       </div>
                     </div>
                   </div>
@@ -398,7 +439,7 @@ export default function ReservasPage() {
               enviado los detalles a su correo electrónico.
             </DialogDescription>
           </DialogHeader>
-          <div className="my-4 space-y-2">
+          <div className="my-4 space-y-2 text-sm">
             <p>
               <strong>Nombre:</strong> {bookingDetails?.name}
             </p>
@@ -414,10 +455,17 @@ export default function ReservasPage() {
             <p>
               <strong>Monto Pagado:</strong> Q{reservationCost.toFixed(2)}
             </p>
+            <p>
+              <strong>ID de Transacción:</strong> {bookingDetails?.transactionId}
+            </p>
           </div>
-          <DialogFooter>
-            <Button onClick={() => setShowConfirmationModal(false)}>
+          <DialogFooter className="sm:justify-between gap-2">
+             <Button variant="secondary" onClick={() => setShowConfirmationModal(false)}>
               Cerrar
+            </Button>
+            <Button onClick={handleDownloadReceipt}>
+              <Download className="mr-2 h-4 w-4" />
+              Descargar Comprobante
             </Button>
           </DialogFooter>
         </DialogContent>

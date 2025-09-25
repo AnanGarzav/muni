@@ -288,7 +288,7 @@ export default function PagosPage() {
         )}
 
         <Card className="p-4 bg-accent/50">
-            <Label className="mb-4 block">Método de Pago</Label>
+            <Label className="mb-4 block">Método de Pago (Datos de Prueba)</Label>
             <div className="space-y-4">
                 <Button variant='default' className="w-full justify-start cursor-default" type="button">
                     <img src="/credit-card-icons/visa.svg" alt="Visa" className="h-6 w-8 mr-2" /> Tarjeta de Crédito/Débito
@@ -297,14 +297,14 @@ export default function PagosPage() {
                 <Label htmlFor="card-holder">Nombre del Titular</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input id="card-holder" placeholder="Nombre completo en la tarjeta" required className="pl-9" />
+                  <Input id="card-holder" placeholder="Nombre completo en la tarjeta" required className="pl-9" value="Juan Perez (Prueba)" readOnly />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="card-number">Número de Tarjeta</Label>
                 <div className="relative">
                   <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input id="card-number" placeholder="0000 0000 0000 0000" required className="pl-9" />
+                  <Input id="card-number" placeholder="0000 0000 0000 0000" required className="pl-9" value="4242 4242 4242 4242" readOnly />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-4">
@@ -312,14 +312,14 @@ export default function PagosPage() {
                   <Label htmlFor="expiry-date">Vencimiento</Label>
                   <div className="relative">
                     <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="expiry-date" placeholder="MM/AA" required className="pl-9" />
+                    <Input id="expiry-date" placeholder="MM/AA" required className="pl-9" value="12/26" readOnly />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="cvc">CVC</Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="cvc" placeholder="123" required className="pl-9" />
+                    <Input id="cvc" placeholder="123" required className="pl-9" value="123" readOnly />
                   </div>
                 </div>
               </div>
