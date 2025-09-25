@@ -13,6 +13,7 @@ import {
   Calendar,
   Lock,
   Users,
+  List,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -38,6 +39,7 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -55,7 +57,7 @@ const AdminReservationList = ({ reservations }: { reservations: Reservation[] })
         if (dateA !== dateB) {
             return dateA - dateB;
         }
-        // Assuming time is in "h:mm A" format
+        // Assuming time is in "h:mm a" format
         const timeA = parse(a.time, 'h:mm a', new Date());
         const timeB = parse(b.time, 'h:mm a', new Date());
         return timeA.getTime() - timeB.getTime();
@@ -112,6 +114,7 @@ export default function ReservasPage() {
   const [bookingDetails, setBookingDetails] = useState<Reservation | null>(
     null
   );
+  const [showAdminList, setShowAdminList] = useState(false);
 
   const { user } = useContext(UserContext);
 
@@ -184,9 +187,6 @@ export default function ReservasPage() {
     );
   }
 
-  if (user.role === 'admin') {
-      return <AdminReservationList reservations={reservations} />;
-  }
 
   return (
     <>
@@ -422,6 +422,20 @@ export default function ReservasPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      
+      {user?.role === 'admin' && (
+        <Dialog open={showAdminList} onOpenChange={setShowAdminList}>
+            <DialogTrigger asChild>
+                 <Button className="fixed bottom-6 right-6 h-16 w-16 rounded-full shadow-lg" size="icon">
+                    <List className="h-8 w-8" />
+                    <span className="sr-only">Ver listado de reservas</span>
+                </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-4xl">
+                 <AdminReservationList reservations={reservations} />
+            </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 }
