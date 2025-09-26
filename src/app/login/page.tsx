@@ -16,46 +16,32 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { LogIn, Mail, Lock } from 'lucide-react';
 import { UserContext } from '@/components/main-layout';
+import { User } from '@/lib/data';
 
 export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const { login } = useContext(UserContext);
+  const { login, users } = useContext(UserContext);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
   const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Simulating login logic
-    if (username === 'admin' && password === '123') {
-      login({ name: 'Administrador', role: 'admin' });
+    // Use a fixed password for demo purposes for all users
+    const DEMO_PASSWORD = '123';
+
+    const foundUser = users.find(
+      (user) => user.name.toLowerCase() === username.toLowerCase()
+    );
+
+    if (foundUser && password === DEMO_PASSWORD) {
+      login({ name: foundUser.name, role: foundUser.role });
       toast({
         title: 'Inicio de Sesión Exitoso',
-        description: 'Bienvenido, Administrador.',
+        description: `Bienvenido/a, ${foundUser.name}.`,
       });
-      router.push('/admin');
-    } else if (username === 'angel' && password === '123') {
-      login({ name: 'Ángel', role: 'usuario' });
-      toast({
-        title: 'Inicio de Sesión Exitoso',
-        description: 'Bienvenido, Ángel.',
-      });
-      router.push('/');
-    } else if (username === 'emma' && password === '123') {
-      login({ name: 'Emma', role: 'empleado' });
-      toast({
-        title: 'Inicio de Sesión Exitoso',
-        description: 'Bienvenida, Emma.',
-      });
-      router.push('/');
-    } else if (username === 'empleado' && password === '123') {
-      login({ name: 'Empleado', role: 'empleado' });
-      toast({
-        title: 'Inicio de Sesión Exitoso',
-        description: 'Bienvenido, Empleado.',
-      });
-      router.push('/');
+      router.push(foundUser.role === 'admin' ? '/admin' : '/');
     } else {
       toast({
         variant: 'destructive',
@@ -109,7 +95,7 @@ export default function LoginPage() {
                     id="password"
                     name="password"
                     type="password"
-                    placeholder="••••••••"
+                    placeholder="•••••••• (la contraseña es '123')"
                     required
                     className="pl-9"
                     value={password}
