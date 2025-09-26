@@ -24,6 +24,7 @@ import {
   Landmark,
   UserPlus,
   LogIn,
+  Users
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -73,8 +74,13 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     { href: '/informacion', label: 'Información', icon: FileText },
   ];
   
+  const adminMenuItems = [
+    { href: '/admin', label: 'Panel', icon: Shield },
+    { href: '/admin/users', label: 'Usuarios', icon: Users },
+  ];
+
   const authMenuItems = user
-    ? [{ href: '/admin', label: 'Panel', icon: Shield, adminOnly: true }]
+    ? []
     : [
         { href: '/login', label: 'Iniciar Sesión', icon: LogIn, adminOnly: false },
         { href: '/registro', label: 'Registro', icon: UserPlus, adminOnly: false },
@@ -115,11 +121,28 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
               ))}
             </SidebarMenu>
             <SidebarSeparator className="my-4" />
+            
+            {user?.role === 'admin' && (
+              <SidebarMenu>
+                {adminMenuItems.map((item) => (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={pathname.startsWith(item.href)}
+                      tooltip={item.label}
+                    >
+                      <Link href={item.href}>
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            )}
+
             <SidebarMenu>
               {authMenuItems.map((item) => {
-                 if (item.adminOnly && user?.role !== 'admin') {
-                    return null;
-                 }
                  return (
                     <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton

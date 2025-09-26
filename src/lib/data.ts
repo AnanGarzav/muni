@@ -122,3 +122,21 @@ export const waterBills: WaterBill[] = [
     month: 'Junio 2024'
   }
 ];
+
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'empleado' | 'usuario';
+  status: 'activo' | 'inactivo';
+};
+
+export const allUsers: User[] = [
+  { id: 'user-001', name: 'Administrador', email: 'admin@muni.gt', role: 'admin', status: 'activo' },
+  { id: 'user-002', name: 'Ángel David', email: 'angel.david@example.com', role: 'usuario', status: 'activo' },
+  { id: 'user-003', name: 'Emma Natareno', email: 'emma.natareno@muni.gt', role: 'empleado', status: 'activo' },
+  { id: 'user-004', name: 'Empleado de Prueba', email: 'empleado@muni.gt', role: 'empleado', status: 'activo'},
+  { id: 'user-005', name: 'Juan Pérez', email: 'juan.perez@example.com', role: 'usuario', status: 'inactivo' },
+  { id: 'user-006', name: 'Carlos Ruiz', email: 'carlos.ruiz@example.com', role: 'usuario', status: 'activo' },
+];
