@@ -1,3 +1,4 @@
+
 export type MunicipalDocument = {
   id: string;
   title: string;
@@ -133,7 +134,7 @@ export type User = {
 };
 
 export const allUsers: User[] = [
-  { id: 'user-001', name: 'Administrador', email: 'admin@muni.gt', role: 'admin', status: 'activo' },
-  { id: 'user-002', name: 'Ángel David', email: 'angel.david@example.com', role: 'usuario', status: 'activo' },
-  { id: 'user-004', name: 'Empleado de Prueba', email: 'empleado@muni.gt', role: 'empleado', status: 'activo'}
+  { id: 'user-001', name: 'admin', email: 'admin@muni.gt', role: 'admin', status: 'activo' },
+  { id: 'user-002', name: 'angel', email: 'angel.david@example.com', role: 'usuario', status: 'activo' },
+  { id: 'user-004', name: 'empleado', email: 'empleado@muni.gt', role: 'empleado', status: 'activo'}
 ];

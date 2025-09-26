@@ -95,7 +95,7 @@ export default function LoginPage() {
                     id="password"
                     name="password"
                     type="password"
-                    placeholder="•••••••• (la contraseña es '123')"
+                    placeholder="••••••••"
                     required
                     className="pl-9"
                     value={password}
