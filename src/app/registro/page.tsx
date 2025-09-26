@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { UserPlus, Mail, Lock, User, Briefcase, Building } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { UserContext } from '@/components/main-layout';
+import type { User as UserType } from '@/lib/data';
 
 export default function RegistroPage() {
   const { toast } = useToast();
@@ -26,11 +27,14 @@ export default function RegistroPage() {
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     
-    const newUser: any = {
-      id: `user-00${Math.floor(Math.random() * 1000)}`,
+    // Generate a more unique ID
+    const uniqueId = `user-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    
+    const newUser: UserType = {
+      id: uniqueId,
       name,
       email: email || `${name.toLowerCase().replace(/\s/g, '.')}@muni.gt`,
-      role,
+      role: role,
       status: 'activo',
     };
     
@@ -98,7 +102,7 @@ export default function RegistroPage() {
                       <Label htmlFor="password-user">Contraseña</Label>
                       <div className="relative">
                           <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input id="password-user" name="password" type="password" placeholder="••••••••" required className="pl-9" />
+                          <Input id="password-user" name="password" type="password" placeholder="•••••••• (la contraseña es '123')" required className="pl-9" />
                       </div>
                     </div>
                   </CardContent>
@@ -110,7 +114,7 @@ export default function RegistroPage() {
                 </form>
               </TabsContent>
               <TabsContent value="trabajador">
-                 <form onSubmit={(e) => handleRegister(e, 'trabajador')}>
+                 <form onSubmit={(e) => handleRegister(e, 'empleado')}>
                   <CardHeader>
                     <CardDescription>
                       Si es trabajador municipal, complete los siguientes campos.
