@@ -24,13 +24,34 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MoreHorizontal, Pencil, Trash2, Eye } from 'lucide-react';
+import { MoreHorizontal, Pencil, Trash2, Eye, Search } from 'lucide-react';
 import { allUsers, User } from '@/lib/data';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
 
 export default function UserManagementPage() {
   const [users, setUsers] = useState<User[]>(allUsers);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const { toast } = useToast();
 
   const getStatusVariant = (status: 'activo' | 'inactivo') => {
     return status === 'activo' ? 'default' : 'secondary';
@@ -44,6 +65,29 @@ export default function UserManagementPage() {
       }
   }
 
+  const filteredUsers = users.filter(user => 
+    user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.email.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleEditUser = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingUser) return;
+
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get('name') as string;
+    const email = formData.get('email') as string;
+    const role = formData.get('role') as User['role'];
+    const status = formData.get('status') as User['status'];
+    
+    setUsers(users.map(u => u.id === editingUser.id ? { ...u, name, email, role, status } : u));
+    setEditingUser(null);
+    toast({
+        title: "Usuario Actualizado",
+        description: `Los datos de ${name} han sido guardados.`,
+    });
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -56,10 +100,21 @@ export default function UserManagementPage() {
         <CardHeader>
           <CardTitle>Listado de Usuarios Registrados</CardTitle>
           <CardDescription>
-            Tabla editable para visualizar, editar y gestionar usuarios.
+            Busque, visualice y edite los usuarios del sistema.
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="mb-4">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input 
+                placeholder="Buscar por nombre o correo..."
+                className="pl-9"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+          </div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -71,7 +126,7 @@ export default function UserManagementPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {users.map((user) => (
+              {filteredUsers.map((user) => (
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">{user.name}</TableCell>
                   <TableCell>{user.email}</TableCell>
@@ -91,7 +146,7 @@ export default function UserManagementPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setEditingUser(user)}>
                           <Pencil className="mr-2 h-4 w-4" />
                           <span>Editar</span>
                         </DropdownMenuItem>
@@ -113,6 +168,60 @@ export default function UserManagementPage() {
           </Table>
         </CardContent>
       </Card>
+      
+      {editingUser && (
+        <Dialog open={!!editingUser} onOpenChange={() => setEditingUser(null)}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Editar Usuario</DialogTitle>
+                    <DialogDescription>
+                        Modifique los datos y permisos del usuario.
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleEditUser}>
+                    <div className="grid gap-4 py-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="name">Nombre</Label>
+                            <Input id="name" name="name" defaultValue={editingUser.name} required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="email">Correo Electrónico</Label>
+                            <Input id="email" name="email" type="email" defaultValue={editingUser.email} required />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="role">Rol Asignado</Label>
+                            <Select name="role" defaultValue={editingUser.role} required>
+                                <SelectTrigger id="role">
+                                    <SelectValue placeholder="Seleccione un rol" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="usuario">Usuario</SelectItem>
+                                    <SelectItem value="empleado">Empleado</SelectItem>
+                                    <SelectItem value="admin">Admin</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="status">Estado</Label>
+                            <Select name="status" defaultValue={editingUser.status} required>
+                                <SelectTrigger id="status">
+                                    <SelectValue placeholder="Seleccione un estado" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="activo">Activo</SelectItem>
+                                    <SelectItem value="inactivo">Inactivo</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button type="button" variant="outline" onClick={() => setEditingUser(null)}>Cancelar</Button>
+                        <Button type="submit">Guardar Cambios</Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
