@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import {
   Table,
   TableBody,
@@ -35,7 +35,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal, Pencil, Trash2, Eye, Search } from 'lucide-react';
-import { allUsers, User } from '@/lib/data';
+import { User } from '@/lib/data';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -46,9 +46,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { UserContext } from '@/components/main-layout';
 
 export default function UserManagementPage() {
-  const [users, setUsers] = useState<User[]>(allUsers);
+  const { users, setUsers } = useContext(UserContext);
   const [searchTerm, setSearchTerm] = useState('');
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const { toast } = useToast();

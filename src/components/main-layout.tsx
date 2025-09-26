@@ -27,26 +27,34 @@ import {
   Users
 } from 'lucide-react';
 import Link from 'next/link';
+import { User, allUsers as initialUsers } from '@/lib/data';
 
-type User = {
+type LoggedInUser = {
   name: string;
   role: 'usuario' | 'admin' | 'empleado';
 };
 
 export const UserContext = React.createContext<{
-  user: User | null;
-  login: (user: User) => void;
+  user: LoggedInUser | null;
+  login: (user: LoggedInUser) => void;
   logout: () => void;
+  users: User[];
+  setUsers: React.Dispatch<React.SetStateAction<User[]>>;
+  addUser: (user: User) => void;
 }>({
   user: null,
   login: () => {},
   logout: () => {},
+  users: [],
+  setUsers: () => {},
+  addUser: () => {},
 });
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<LoggedInUser | null>(null);
+  const [users, setUsers] = useState<User[]>(initialUsers);
 
   useEffect(() => {
     // On initial load, check if we should be on the login page
@@ -58,7 +66,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     }
   }, [user, pathname, router]);
 
-  const login = (loggedInUser: User) => {
+  const login = (loggedInUser: LoggedInUser) => {
     setUser(loggedInUser);
   };
 
@@ -67,6 +75,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     router.push('/login');
   };
   
+  const addUser = (newUser: User) => {
+    setUsers(prevUsers => [...prevUsers, newUser]);
+  };
+
   const menuItems = [
     { href: '/', label: 'Inicio', icon: LayoutDashboard },
     { href: '/pagos', label: 'Pagos', icon: CreditCard },
@@ -88,7 +100,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
 
   return (
-    <UserContext.Provider value={{ user, login, logout }}>
+    <UserContext.Provider value={{ user, login, logout, users, setUsers, addUser }}>
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader className="p-4">

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import {
   Card,
   CardContent,
@@ -14,14 +14,27 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { UserPlus, Mail, Lock, User, Briefcase, Building } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { UserContext } from '@/components/main-layout';
 
 export default function RegistroPage() {
   const { toast } = useToast();
+  const { addUser } = useContext(UserContext);
 
-  const handleRegister = (e: React.FormEvent<HTMLFormElement>, role: 'usuario' | 'trabajador') => {
+  const handleRegister = (e: React.FormEvent<HTMLFormElement>, role: 'usuario' | 'empleado') => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const name = formData.get('name');
+    const name = formData.get('name') as string;
+    const email = formData.get('email') as string;
+    
+    const newUser: any = {
+      id: `user-00${Math.floor(Math.random() * 1000)}`,
+      name,
+      email: email || `${name.toLowerCase().replace(/\s/g, '.')}@muni.gt`,
+      role,
+      status: 'activo',
+    };
+    
+    addUser(newUser);
     
     toast({
       title: 'Registro Exitoso',
