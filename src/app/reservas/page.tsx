@@ -13,7 +13,6 @@ import {
   CreditCard,
   Calendar,
   Lock,
-  Users,
   List,
   Download,
 } from 'lucide-react';
@@ -49,61 +48,7 @@ import { courtTimeSlots, existingReservations, Reservation } from '@/lib/data';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { UserContext } from '@/components/main-layout';
 import { useRouter } from 'next/navigation';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-
-
-const AdminReservationList = ({ reservations }: { reservations: Reservation[] }) => {
-    const sortedReservations = [...reservations].sort((a, b) => {
-        const dateA = a.date.getTime();
-        const dateB = b.date.getTime();
-        if (dateA !== dateB) {
-            return dateA - dateB;
-        }
-        // Assuming time is in "h:mm a" format
-        const timeA = parse(a.time, 'h:mm a', new Date());
-        const timeB = parse(b.time, 'h:mm a', new Date());
-        return timeA.getTime() - timeB.getTime();
-    });
-
-  return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <Users className="h-6 w-6" />
-          <CardTitle>Listado de Reservas</CardTitle>
-        </div>
-        <CardDescription>
-          Vista de todas las reservas de la cancha municipal.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ScrollArea className="h-[400px]">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Fecha</TableHead>
-                <TableHead>Hora</TableHead>
-                <TableHead>Reservado por</TableHead>
-                <TableHead>Email</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {sortedReservations.map((reservation, index) => (
-                <TableRow key={index}>
-                  <TableCell className="font-medium">{format(reservation.date, 'PPP', { locale: es })}</TableCell>
-                  <TableCell>{reservation.time}</TableCell>
-                  <TableCell>{reservation.name}</TableCell>
-                  <TableCell>{reservation.email}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </ScrollArea>
-      </CardContent>
-    </Card>
-  );
-};
-
+import { AdminReservationList } from './admin-reservation-list';
 
 export default function ReservasPage() {
   const { toast } = useToast();
@@ -473,7 +418,13 @@ export default function ReservasPage() {
                 </Button>
             </DialogTrigger>
             <DialogContent className="max-w-4xl">
-                 <AdminReservationList reservations={reservations} />
+              <DialogHeader>
+                <DialogTitle>Listado de Reservas</DialogTitle>
+                <DialogDescription>
+                  Vista de todas las reservas de la cancha municipal.
+                </DialogDescription>
+              </DialogHeader>
+              <AdminReservationList reservations={reservations} />
             </DialogContent>
         </Dialog>
       )}
