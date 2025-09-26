@@ -45,7 +45,7 @@ export const UserContext = React.createContext<{
   user: null,
   login: () => {},
   logout: () => {},
-  users: [],
+  users: initialUsers,
   setUsers: () => {},
   addUser: () => {},
 });
@@ -140,7 +140,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       asChild
-                      isActive={pathname === item.href}
+                      isActive={item.href === '/admin' ? pathname === item.href : pathname.startsWith(item.href)}
                       tooltip={item.label}
                     >
                       <Link href={item.href}>
