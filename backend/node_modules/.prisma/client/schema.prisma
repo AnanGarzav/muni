@@ -1,0 +1,68 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  password  String
+  name      String
+  role      Role      @default(CITIZEN)
+  createdAt DateTime  @default(now())
+  payments  Payment[]
+  bookings  Booking[]
+}
+
+enum Role {
+  ADMIN
+  OPERATOR
+  CITIZEN
+}
+
+model Payment {
+  id        String      @id @default(cuid())
+  userId    String
+  type      PaymentType
+  amount    Decimal     @db.Decimal(12, 2)
+  status    PayStatus   @default(PENDING)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  User      User        @relation(fields: [userId], references: [id])
+}
+
+enum PaymentType {
+  CANON_AGUA
+  BOLETO_ORNATO
+}
+
+enum PayStatus {
+  PENDING
+  PROCESSING
+  APPROVED
+  REJECTED
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  userId    String
+  courtDate DateTime
+  slot      String
+  status    String   @default("CONFIRMED")
+  createdAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id])
+
+  @@unique([courtDate, slot])
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  title     String
+  url       String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
