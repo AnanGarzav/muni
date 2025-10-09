@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Servicios municipales (tarifas)
+model Service {
+  id        Int      @id @default(autoincrement())
+  tipo      String // 'canon_agua' | 'ornato'
+  anio      Int
+  tarifa    Decimal  @db.Decimal(12, 2)
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([tipo, anio], name: "tipo_anio")
+}

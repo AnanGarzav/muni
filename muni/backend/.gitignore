@@ -1,0 +1,22 @@
+# Node / TS
+node_modules/
+dist/
+*.log
+*.tmp
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+
+# Env / Prisma
+.env
+.env.*
+prisma/*.db
+prisma/*.sqlite
+.prisma/
+
+# Editor/OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,34 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero-municipal",
+      "description": "A modern city hall building under a clear blue sky",
+      "imageUrl": "https://images.unsplash.com/photo-1753182396846-b1767a1ad8ce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjaXR5JTIwaGFsbCUyMGJ1aWxkaW5nfGVufDB8fHx8MTc1ODY4MzA4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city hall building"
+    },
+    {
+      "id": "payments-card",
+      "description": "A person making an online payment on a laptop",
+      "imageUrl": "https://images.unsplash.com/photo-1608286022625-bc07f7a21154?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8b25saW5lJTIwcGF5bWVudHxlbnwwfHx8fDE3NTg2MjQ1NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "online payment"
+    },
+    {
+      "id": "reservations-card",
+      "description": "An empty, well-lit basketball court",
+      "imageUrl": "https://images.unsplash.com/photo-1616835086395-d5cc15e93b22?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzcG9ydHMlMjBjb3VydHxlbnwwfHx8fDE3NTg2ODMwODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sports court"
+    },
+    {
+      "id": "information-card",
+      "description": "A bookshelf filled with organized binders and documents",
+      "imageUrl": "https://images.unsplash.com/photo-1694015824784-28d0c8d6fdca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkb2N1bWVudHMlMjBsaWJyYXJ5fGVufDB8fHx8MTc1ODY4MzA4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "documents library"
+    },
+    {
+      "id": "admin-dashboard",
+      "description": "A person analyzing charts on a computer screen in an office",
+      "imageUrl": "https://images.unsplash.com/photo-1748609160056-7b95f30041f0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxkYXNoYm9hcmQlMjBjaGFydHN8ZW58MHx8fHwxNzU4NjEwNjE2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "dashboard charts"
+    }
+  ]
+}
